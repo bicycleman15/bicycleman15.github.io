@@ -3,15 +3,15 @@ title: Why do short windows help at long contexts? A mechanistic perspective
 description: We explain this counterintuitive phenomenon by looking at where recall heads emerge during pretraining. At larger windows, we find recall heads tend to form in sliding window layers, hurting performance at long contexts.
 date: 2026-11-09
 authors:
-- name: Jatin Prakash
-  affiliations:
-    name: New York University
-- name: Luke McDermott
-  affiliations:
-    name: UC San Diego
-- name: Nimit Sohoni
-  affiliations:
-    name: Cartesia
+# - name: Jatin Prakash
+# #   affiliations:
+# #     name: New York University
+# - name: Luke McDermott
+# #   affiliations:
+# #     name: UC San Diego
+# - name: Nimit Sohoni
+#   affiliations:
+#     name: Cartesia
 bibliography: references.bib
 ---
 
@@ -24,9 +24,9 @@ bibliography: references.bib
   Figure 1. Longer sliding windows hurt long-context performance. Each red dot is a hybrid that interleaves sliding window attention (SWA) with full attention, where each is trained with a different SWA window size. This SWA-full interleaving is common in recent open-source models such as Ripple, Muse Glimmer, and Olmo 3 <d-cite key="ripple,glimmer,olmo3"></d-cite>.
 </div>
 
-Recently released open-source models <d-cite key="ripple,glimmer,gptoss,olmo3"></d-cite> interleave sliding window attention (SWA) with full attention.
+Recently released open-source models <d-cite key="ripple,glimmer,olmo3,gptoss"></d-cite> interleave sliding window attention (SWA) with full attention.
 Pretraining these hybrid models involves many design choices. 
-Here, we focus on one that can shape long-context performance of these models: **the window size** of the SWA layers.
+Here, we focus on one that can shape long-context performance of these hybrid models: **the window size** of the SWA layers.
 
 Surprisingly, **shorter windows improve long-context performance** (Figure 1). 
 This is counterintuitive: why would short windows help in long context modeling?
@@ -208,6 +208,19 @@ Dropping a random head barely changes recall in any model.
   Figure A2. Change in language modeling performance when one drops attention heads one at a time. This barely changes when one drops recall heads, meaning the identified recall heads are responsible for recalling stuff
 </div>
 
+### Robustness across random seeds
+
+To ensure that this phenomenon is not specific to a particular initialization or training order, we repeat the 4K-window hybrid experiment with three random seeds. 
+Across all three runs, recall heads tend to predominantly emerge in SWA layers. 
+In contrast, removing randomly selected SWA or NoPE heads leaves recall close to the no-ablation baseline.
+
+<figure class="l-page">
+  <img src="figures/zero_heads_all_tested_seeds.png" alt="Recall drops across three random seeds">
+</figure>
+<div class="caption">
+  Figure A3. Recall accuracy after removing candidate heads, one at a time, across three random seeds of the 4K hybrid. The dashed line marks accuracy with no heads removed. Dark blue and orange bars denote SWA and NoPE candidate heads. Lighter bars denote random heads.
+</div>
+
 ### How do we identify recall heads?
 
 We identify recall heads by testing how much recall deteriorates when a head is disabled. Following the ablation approach of Bick et al. <d-cite key="recall_gap"></d-cite>, we disable one head at a time by zeroing its slice of the input to the attention output projection, leaving the rest of the model unchanged.
@@ -216,17 +229,17 @@ We adapt their procedure because models at our scale fail on the multi-key retri
 Running the full recall evaluation for all 384 heads across every task and context length would also be costly. 
 We therefore proceed in two stages: (i) shortlist candidate heads, and then (ii) validate their contribution to recall.
 
-(i) Selecting candidates. We select candidate attention heads using two simple teacher-forced statistics:
+**(i) Selecting candidates.** We select candidate attention heads using two simple teacher-forced statistics:
 
-Needle attention: the fraction of a head’s attention, measured from the query tokens, that falls on the answer span in the context.
+1. Needle attention: the fraction of a head’s attention, measured from the query tokens, that falls on the answer span in the context.
 
-Logit drop: the decrease in the gold-answer logit when that head alone is zeroed out.
+2. Logit drop: the decrease in the gold-answer logit when that head alone is zeroed out.
 
-We measure these statistics on 50 S-NIAH-2 samples at each of three context lengths—512, 1K, and 4K tokens—and 50 SWDE documents. 
+We measure these statistics on 50 S-NIAH-2 samples at context lengths 512, 1K, and 4K tokens and 50 SWDE documents. 
 A head qualifies as a candidate if its needle attention is at least 0.5 and its logit drop ranks among the top 50 of the model’s 384 heads. 
 This yields 12–16 candidates per model that "may" be recall heads.
 
-(ii) Validating candidates. We then remove (zero out) each candidate head independently, one at a time, and measure the drop in recall performance by decoding from the model. 
+**(ii) Validating candidates.** We then remove (zero out) each candidate head independently, one at a time, and measure the drop in recall performance by decoding from the model. 
 We use 50 held-out samples of each of S-NIAH-1 and S-NIAH-2 at each context length of 512, 1K, 2K, and 4K tokens, plus 50 held-out samples each of SWDE and FDA. 
 We classify a candidate as a recall head if dropping it reduces recall by more than 5 percentage points.
 
@@ -237,7 +250,6 @@ These small effects provide supporting evidence that the identified recall heads
 For each head that we dropped, we also measure language-modeling perplexity and HellaSwag accuracy. 
 The identified recall heads cause little degradation in either metric, despite substantially reducing recall. 
 This provides further evidence that these heads contribute primarily to recall.
-
 
 ### Training details
 
@@ -252,6 +264,5 @@ We warm up the learning rate to `1e-5` over the first 20 steps and hold it const
 
 ### Evaluation details
 
-We evaluate long-context performance on RULER S-NIAH-1, S-NIAH-2, and S-NIAH-3 tasks using 100 samples per task at 4K. 
-We also measure "natural language" recall performance on SWDE and FDA at 4K.
-
+We evaluate long-context performance on RULER S-NIAH-1, S-NIAH-2, and S-NIAH-3 tasks using 100 samples per task. 
+We also measure "natural language" recall performance on SWDE and FDA.

@@ -45,10 +45,22 @@ d-title {
   padding-top: 1.25rem !important;
   padding-bottom: 1rem !important;
 }
+d-title h1 {
+  font-size: 35px !important;
+}
+d-title p {
+  font-size: 1.0rem !important;
+}
 @media (min-width: 768px) {
   d-title {
     padding-top: 1.5rem !important;
     padding-bottom: 1.25rem !important;
+  }
+  d-title h1 {
+    font-size: 40px !important;
+  }
+  d-article {
+    font-size: 15px !important;
   }
 }
 d-title h1,
@@ -139,9 +151,11 @@ d-article .katex-display {
   margin: 0.5em 0;
 }
 
-/* Figures: full page width when marked l-page; images get al-folio's img-fluid/rounded/z-depth-1 look */
+/* Keep figures within the article column */
 d-article figure.l-page {
-  grid-column: page;
+  grid-column: 3 / -3;
+  justify-self: center;
+  width: 90%;
 }
 d-article figure.l-body {
   grid-column: text;
@@ -165,19 +179,26 @@ d-article .caption {
   color: var(--global-text-color-light);
 }
 
-/* Table of contents: boxed block at the top of the article */
+/* Distill-style table of contents in the left margin */
 d-article d-contents {
-  display: block;
-  grid-column-start: 4;
-  grid-column-end: -4;
-  width: 100%;
-  padding: 0.5em 2em 0.5em 2em;
-  margin-bottom: 1em;
-  border: 1px solid var(--global-divider-color);
+  align-self: start;
+  display: grid;
+  grid-column: 1 / 3;
+  grid-row: auto / span 4;
+  grid-template-columns:
+    minmax(8px, 1fr) [toc] auto
+    minmax(8px, 1fr) [toc-line] 1px
+    minmax(32px, 2fr);
+  justify-self: end;
+  width: calc(max(70%, 300px));
+  margin: 0;
+  padding-left: 2em;
+  padding-right: 3em;
+  border-right: 1px solid var(--global-divider-color);
   box-sizing: border-box;
 }
 d-article d-contents nav {
-  grid-column: none;
+  grid-column: toc;
 }
 d-article d-contents nav h3 {
   margin-top: 0;
@@ -206,6 +227,29 @@ d-article d-contents nav ul {
 }
 d-article d-contents nav ul li {
   margin-bottom: 0.25em;
+}
+
+@media (max-width: 1024px) {
+  d-article d-contents {
+    display: block;
+    grid-column: 2 / -2;
+    grid-row: auto;
+    justify-self: start;
+    width: 100%;
+    margin-bottom: 1em;
+    padding: 0.5em 2em;
+    border: 1px solid var(--global-divider-color);
+  }
+
+  d-article d-contents nav {
+    grid-column: none;
+  }
+}
+
+@media (max-width: 767px) {
+  d-article figure.l-page {
+    width: 100%;
+  }
 }
 
 /* Inline code / details */
