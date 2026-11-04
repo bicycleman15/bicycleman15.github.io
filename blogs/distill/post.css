@@ -1,0 +1,263 @@
+/* Style overrides for standalone Distill posts.
+   Mirrors al-folio's distill layout as used on alexzhang13.github.io
+   (Roboto, wide text column spanning grid columns 3/-3, boxed TOC,
+   tightened title padding). Light theme only. */
+
+:root {
+  --global-bg-color: #ffffff;
+  --global-text-color: #000000;
+  --global-text-color-light: #828282;
+  --global-theme-color: #1772d0;   /* link color, matches the homepage */
+  --global-hover-color: #f09228;   /* hover color, matches the homepage */
+  --global-divider-color: rgba(0, 0, 0, 0.1);
+  --global-distill-app-color: #828282;
+  --global-code-bg-color: rgba(181, 9, 172, 0.05);
+}
+
+body {
+  margin: 0;
+  background-color: var(--global-bg-color);
+  color: var(--global-text-color);
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Small "back home" link above the title */
+.site-nav {
+  max-width: 1072px;
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+  font-size: 0.9rem;
+}
+.site-nav a {
+  color: var(--global-text-color-light);
+  text-decoration: none;
+  border-bottom: none;
+}
+.site-nav a:hover {
+  color: var(--global-hover-color);
+}
+
+/* Title block: tighten Distill's 4rem padding */
+d-title {
+  padding-top: 1.25rem !important;
+  padding-bottom: 1rem !important;
+}
+@media (min-width: 768px) {
+  d-title {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+}
+d-title h1,
+d-title p {
+  color: var(--global-text-color) !important;
+}
+
+d-byline {
+  border-top-color: var(--global-divider-color) !important;
+}
+d-byline h3 {
+  color: var(--global-text-color) !important;
+}
+d-byline a,
+d-article d-byline a {
+  color: var(--global-text-color) !important;
+}
+d-byline a:hover,
+d-article d-byline a:hover {
+  color: var(--global-hover-color) !important;
+}
+
+/* Article */
+d-article {
+  border-top-color: var(--global-divider-color) !important;
+}
+d-article p,
+d-article h1,
+d-article h2,
+d-article h3,
+d-article h4,
+d-article h5,
+d-article h6,
+d-article li,
+d-article table {
+  color: var(--global-text-color) !important;
+}
+d-article h1,
+d-article h2,
+d-article hr,
+d-article table,
+d-article table th,
+d-article table td {
+  border-bottom-color: var(--global-divider-color) !important;
+}
+d-article a {
+  color: var(--global-theme-color) !important;
+  border-bottom: none;
+}
+d-article a:hover {
+  color: var(--global-hover-color) !important;
+}
+d-article b i {
+  display: inline;
+}
+d-article blockquote {
+  border-left: 2px solid var(--global-theme-color) !important;
+}
+
+/* Wide text column (grid columns 3 to -3), as on alexzhang13.github.io */
+d-article p,
+d-article h1,
+d-article h2,
+d-article h3,
+d-article h4,
+d-article figure,
+d-article table,
+d-article table tr,
+d-article table tr th,
+d-article table tr td,
+d-article ul,
+d-article ol,
+d-article ul li,
+d-article ol li,
+d-article block,
+d-article d-code,
+d-article code,
+d-article div,
+d-article mjx-container[display="true"],
+d-article .katex-display {
+  grid-column-start: 3;
+  grid-column-end: -3;
+}
+d-article mjx-container[display="true"],
+d-article .katex-display {
+  display: block;
+  text-align: center;
+  margin: 0.5em 0;
+}
+
+/* Figures: full page width when marked l-page; images get al-folio's img-fluid/rounded/z-depth-1 look */
+d-article figure.l-page {
+  grid-column: page;
+}
+d-article figure.l-body {
+  grid-column: text;
+}
+d-article figure {
+  margin: 1.5rem 0 0;
+}
+d-article figure img {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 5px #00000029, 0 2px 10px #0000001f;
+}
+d-article .caption {
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  color: var(--global-text-color-light);
+}
+
+/* Table of contents: boxed block at the top of the article */
+d-article d-contents {
+  display: block;
+  grid-column-start: 4;
+  grid-column-end: -4;
+  width: 100%;
+  padding: 0.5em 2em 0.5em 2em;
+  margin-bottom: 1em;
+  border: 1px solid var(--global-divider-color);
+  box-sizing: border-box;
+}
+d-article d-contents nav {
+  grid-column: none;
+}
+d-article d-contents nav h3 {
+  margin-top: 0;
+  margin-bottom: 1em;
+}
+d-article d-contents nav a {
+  border-bottom: none !important;
+  color: var(--global-text-color) !important;
+}
+d-article d-contents nav a:hover {
+  border-bottom: 1px solid var(--global-text-color) !important;
+  color: var(--global-text-color) !important;
+}
+d-article d-contents nav div {
+  display: block;
+  outline: none;
+  margin-bottom: 0.8em;
+  color: rgba(0, 0, 0, 0.8);
+  font-weight: bold;
+}
+d-article d-contents nav ul {
+  padding-left: 1em;
+  margin-top: 0;
+  margin-bottom: 6px;
+  list-style-type: none;
+}
+d-article d-contents nav ul li {
+  margin-bottom: 0.25em;
+}
+
+/* Inline code / details */
+d-article code {
+  background-color: var(--global-code-bg-color);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+  font-size: 0.92em;
+}
+d-article pre code {
+  display: block;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+d-article details {
+  color: var(--global-text-color);
+  background-color: var(--global-code-bg-color);
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  overflow: auto;
+  max-width: 100%;
+}
+d-article details summary {
+  color: var(--global-theme-color);
+}
+
+d-footnote {
+  scroll-margin-top: 66px;
+}
+
+/* Appendix (footnotes, references) */
+d-appendix {
+  border-top-color: var(--global-divider-color) !important;
+  color: var(--global-distill-app-color) !important;
+}
+d-appendix h3,
+d-appendix li,
+d-appendix span {
+  color: var(--global-distill-app-color) !important;
+}
+d-appendix a,
+d-appendix a.footnote-backlink {
+  color: var(--global-distill-app-color) !important;
+}
+d-appendix a:hover,
+d-appendix a.footnote-backlink:hover {
+  color: var(--global-hover-color) !important;
+}
+d-citation-list .references {
+  grid-column: text;
+}
+d-citation-list .references .title {
+  font-weight: 500;
+}
