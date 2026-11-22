@@ -32,7 +32,7 @@ SITE_ROOT = BLOGS_DIR.parent
 
 
 def watched_files(post_dir):
-    files = [post_dir / "_src" / "post.md", HERE / "post.css", HERE / "build.py"]
+    files = [post_dir / "_src" / "post.md", HERE / "post.css", HERE / "sidenotes.js", HERE / "build.py"]
     for p in post_dir.glob("*.bib"):
         files.append(p)
     fig = post_dir / "figures"

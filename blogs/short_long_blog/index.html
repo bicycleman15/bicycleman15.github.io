@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Slab:wght@400;500&display=swap">
   <link rel="stylesheet" href="../distill/post.css">
   <script src="../distill/template.v2.js"></script>
+  <script src="../distill/sidenotes.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="../../">Jatin Prakash</a></nav>
@@ -27,14 +28,14 @@
   "katex": {
     "delimiters": [
       {
-        "left": "$",
-        "right": "$",
-        "display": false
-      },
-      {
         "left": "$$",
         "right": "$$",
         "display": true
+      },
+      {
+        "left": "$",
+        "right": "$",
+        "display": false
       }
     ]
   }
@@ -71,6 +72,8 @@
           <li><a href="#lm-evals-on-the-dropped-heads">LM evals on the dropped heads</a></li>
           <li><a href="#robustness-across-random-seeds">Robustness across random seeds</a></li>
           <li><a href="#recall-heads-after-long-context-extension">Recall heads after long-context extension</a></li>
+          <li><a href="#recall-versus-needle-distance-for-all-window-sizes">Recall versus needle distance for all window sizes</a></li>
+          <li><a href="#why-rope-fails">Why RoPE fails?</a></li>
           <li><a href="#how-do-we-identify-recall-heads">How do we identify recall heads?</a></li>
           <li><a href="#training-details">Training details</a></li>
           <li><a href="#evaluation-details">Evaluation details</a></li>
@@ -124,10 +127,10 @@ We discuss this in the next section.</p>
 <ol>
 <li>A recall head which is SWA can only attend to tokens within its window. 
 This means information outside their windows becomes harder to recall (Figure 4, top row). 
-This helps explain poor long-context performance of long windows in Figure 1.</li>
+This helps explain poor long-context performance <d-footnote>At the 4K pretraining context length, our SWA 4K hybrid is effectively full attention in every layer. It still does poorly at long contexts, likely because RoPE struggles to generalize from short pretraining documents (see <a href="#why-rope-fails">Why RoPE fails?</a> in the Appendix).</d-footnote> of long windows in Figure 1.</li>
 </ol>
 <figure class="l-page">
-  <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance">
+  <img src="figures/recall_vs_distance_128_1k_2k.png" alt="Recall accuracy versus needle-query distance">
 </figure>
 <div class="caption">
   Figure 4. Recall accuracy as the needle moves further from the query. The dashed line marks the SWA window size and the grey region marks distances beyond it. Top row (4K pretrained models): the SWA 128 hybrid degrades gracefully as the distance grows. The SWA 1K and 2K hybrids, whose recall heads are in SWA layers, instead drop sharply once the needle goes out of the window. Bottom row (16K extended models): the same pattern persists after long-context extension, where recall drops sharply beyond the SWA window whenever the recall heads are SWA.
@@ -262,6 +265,31 @@ In every hybrid, the top recall heads after extension are the same heads that we
   Figure A4. Recall accuracy in the 16K extended models after removing the top recall heads, one at a time. To determine recall heads in the 16K extended models, we additionally include S-NIAH accuracy at 8K and 16K in the average.
 </div>
 
+<h3 id="recall-versus-needle-distance-for-all-window-sizes">Recall versus needle distance for all window sizes</h3>
+<p>Figure 4 in the main text shows three of the five hybrids. Figure A5 shows all five, including SWA 512 and SWA 4K, which we discuss below.</p>
+<figure class="l-page">
+  <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance for all window sizes">
+</figure>
+<div class="caption">
+  Figure A5. Recall accuracy as the needle moves further from the query, for all five hybrids. The dashed line marks the SWA window size and the grey region marks distances beyond it. Top row: 4K pretrained models. Bottom row: 16K extended models.
+</div>
+
+<p><em>Why does SWA 512 drop?</em> The top-3 recall heads of the SWA 512 hybrid are all NoPE heads (Figure 2). 
+However, an SWA head (L6H9) ranks fifth among its candidate heads (Figure A1), just outside the top 3. 
+This head could be why recall drops once the needle leaves the window. 
+Still, recall does not go to zero beyond the window, meaning the full-attention NoPE heads are still doing recall.</p>
+<p><em>Why does SWA 4K drop before its window?</em> In this case, recall drops even within the 4K window. 
+The drop is likely because the pretraining data is short, as only ~10% of documents in FineWeb-Edu are longer than 1K tokens. 
+The SWA 4K recall heads use RoPE, which struggles at query-needle offsets it rarely sees during training (see <a href="#why-rope-fails">Why RoPE fails?</a> below).</p>
+<h3 id="why-rope-fails">Why RoPE fails?</h3>
+<p>With RoPE <d-cite key="rope"></d-cite>, the attention score between a query at position $i$ and a key at position $j$ depends on the positions only through their offset $i - j$:
+$$a_{ij} = (R_i\, q_i)^\top (R_j\, k_j) = q_i^\top R_{j-i}\, k_j,$$
+where $R_p$ is the RoPE rotation matrix for position $p$. 
+RoPE works well for the offsets $i - j$ it sees during training, but struggles to generalize to offsets outside them <d-cite key="alibi,kazemnejad2023pe,yarn"></d-cite>.</p>
+<p>We suspect the same thing happens in our SWA 4K hybrid, whose window covers the entire 4K pretraining context and so acts as full attention. 
+FineWeb-Edu documents are short: in the 100B split, only ~10% of documents are longer than 1K tokens, and only ~3% are longer than 4K. 
+So $(i, j)$ pairs from the same document with $|i - j|$ larger than 1K can only come from that ~10% of documents, and offsets close to 4K only from the ~3%. 
+Needles far from the query therefore fall at offsets that the RoPE recall heads have barely been trained on, even though these offsets are within the window.</p>
 <h3 id="how-do-we-identify-recall-heads">How do we identify recall heads?</h3>
 <p>We identify recall heads by testing how much recall deteriorates when a head is disabled. Following the ablation approach of Bick et al. <d-cite key="recall_gap"></d-cite>, we disable one head at a time by zeroing its slice of the input to the attention output projection, leaving the rest of the model unchanged.</p>
 <p>We adapt their procedure because models at our scale fail on the multi-key retrieval tasks used in their work. 

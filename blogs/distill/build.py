@@ -46,6 +46,7 @@ PAGE = """<!DOCTYPE html>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Slab:wght@400;500&display=swap">
   <link rel="stylesheet" href="{rel}/distill/post.css">
   <script src="{rel}/distill/template.v2.js"></script>
+  <script src="{rel}/distill/sidenotes.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="{home_url}">{home_label}</a></nav>
@@ -190,9 +191,11 @@ def build(post_dir, dev=False):
         "description": description,
         "published": fmt_date(fm.get("date", dt.date.today())),
         "authors": authors_json(authors),
+        # "$$" must come before "$": the auto-renderer splits on delimiters in order,
+        # and "$" first would break every "$$...$$" block into empty inline math.
         "katex": {"delimiters": [
-            {"left": "$", "right": "$", "display": False},
             {"left": "$$", "right": "$$", "display": True},
+            {"left": "$", "right": "$", "display": False},
         ]},
     }
 

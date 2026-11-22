@@ -16,6 +16,7 @@ blogs/
     serve.py          live preview: build, serve, watch, auto-reload
     post.css          styling (Roboto, wide text column, boxed TOC)   [served]
     template.v2.js    vendored Distill runtime (d-cite, d-bibliography, d-contents, ...)   [served]
+    sidenotes.js      shows footnotes in the right margin on wide screens   [served]
   short_long_blog/
     _src/post.md      <- the thing you edit   [not published]
     references.bib    BibTeX, cited with <d-cite key="...">
@@ -90,7 +91,9 @@ Body is markdown (python-markdown with `extra`, `toc`, `smarty`). Inline HTML pa
 the Distill tags work directly:
 
 - Citation: `<d-cite key="swax"></d-cite>` or `<d-cite key="a,b,c"></d-cite>`
-- Footnote: `<d-footnote>text</d-footnote>`
+- Footnote: `<d-footnote>text</d-footnote>`. On wide screens it shows as a sidenote in the right
+  margin, next to its marker. When the margin is too narrow (below roughly 1260px window width) it
+  falls back to Distill's default: a hover box plus a footnote list at the end of the post.
 - Figure (page width) with caption:
 
   ```html

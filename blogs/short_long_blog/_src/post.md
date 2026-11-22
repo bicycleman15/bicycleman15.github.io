@@ -76,10 +76,10 @@ We discuss this in the next section.
 
 1. A recall head which is SWA can only attend to tokens within its window. 
 This means information outside their windows becomes harder to recall (Figure 4, top row). 
-This helps explain poor long-context performance of long windows in Figure 1.
+This helps explain poor long-context performance <d-footnote>At the 4K pretraining context length, our SWA 4K hybrid is effectively full attention in every layer. It still does poorly at long contexts, likely because RoPE struggles to generalize from short pretraining documents (see <a href="#why-rope-fails">Why RoPE fails?</a> in the Appendix).</d-footnote> of long windows in Figure 1.
 
 <figure class="l-page">
-  <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance">
+  <img src="figures/recall_vs_distance_128_1k_2k.png" alt="Recall accuracy versus needle-query distance">
 </figure>
 <div class="caption">
   Figure 4. Recall accuracy as the needle moves further from the query. The dashed line marks the SWA window size and the grey region marks distances beyond it. Top row (4K pretrained models): the SWA 128 hybrid degrades gracefully as the distance grows. The SWA 1K and 2K hybrids, whose recall heads are in SWA layers, instead drop sharply once the needle goes out of the window. Bottom row (16K extended models): the same pattern persists after long-context extension, where recall drops sharply beyond the SWA window whenever the recall heads are SWA.
@@ -240,6 +240,38 @@ In every hybrid, the top recall heads after extension are the same heads that we
 <div class="caption">
   Figure A4. Recall accuracy in the 16K extended models after removing the top recall heads, one at a time. To determine recall heads in the 16K extended models, we additionally include S-NIAH accuracy at 8K and 16K in the average.
 </div>
+
+### Recall versus needle distance for all window sizes
+
+Figure 4 in the main text shows three of the five hybrids. Figure A5 shows all five, including SWA 512 and SWA 4K, which we discuss below.
+
+<figure class="l-page">
+  <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance for all window sizes">
+</figure>
+<div class="caption">
+  Figure A5. Recall accuracy as the needle moves further from the query, for all five hybrids. The dashed line marks the SWA window size and the grey region marks distances beyond it. Top row: 4K pretrained models. Bottom row: 16K extended models.
+</div>
+
+*Why does SWA 512 drop?* The top-3 recall heads of the SWA 512 hybrid are all NoPE heads (Figure 2). 
+However, an SWA head (L6H9) ranks fifth among its candidate heads (Figure A1), just outside the top 3. 
+This head could be why recall drops once the needle leaves the window. 
+Still, recall does not go to zero beyond the window, meaning the full-attention NoPE heads are still doing recall.
+
+*Why does SWA 4K drop before its window?* In this case, recall drops even within the 4K window. 
+The drop is likely because the pretraining data is short, as only ~10% of documents in FineWeb-Edu are longer than 1K tokens. 
+The SWA 4K recall heads use RoPE, which struggles at query-needle offsets it rarely sees during training (see [Why RoPE fails?](#why-rope-fails) below).
+
+### Why RoPE fails?
+
+With RoPE <d-cite key="rope"></d-cite>, the attention score between a query at position $i$ and a key at position $j$ depends on the positions only through their offset $i - j$:
+$$a_{ij} = (R_i\, q_i)^\top (R_j\, k_j) = q_i^\top R_{j-i}\, k_j,$$
+where $R_p$ is the RoPE rotation matrix for position $p$. 
+RoPE works well for the offsets $i - j$ it sees during training, but struggles to generalize to offsets outside them <d-cite key="alibi,kazemnejad2023pe,yarn"></d-cite>.
+
+We suspect the same thing happens in our SWA 4K hybrid, whose window covers the entire 4K pretraining context and so acts as full attention. 
+FineWeb-Edu documents are short: in the 100B split, only ~10% of documents are longer than 1K tokens, and only ~3% are longer than 4K. 
+So $(i, j)$ pairs from the same document with $|i - j|$ larger than 1K can only come from that ~10% of documents, and offsets close to 4K only from the ~3%. 
+Needles far from the query therefore fall at offsets that the RoPE recall heads have barely been trained on, even though these offsets are within the window.
 
 ### How do we identify recall heads?
 
