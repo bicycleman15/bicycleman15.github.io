@@ -41,7 +41,8 @@ Let’s unpack what’s happening.
 ## What are the hybrids learning?
 
 We look inside attention-only hybrid models to understand what they learn differs with long versus short sliding windows.
-Following recent models <d-cite key="ripple,glimmer,olmo3"></d-cite>, we pretrain hybrid models that combine SWA layers (with RoPE) and full attention layers (with NoPE), using a 3:1 ratio of SWA to full attention layers. We vary the sliding window size across models. Further details are provided in the appendix.
+Following recent models <d-cite key="ripple,glimmer,olmo3"></d-cite>, we pretrain hybrid models that combine SWA layers (with RoPE) and full attention layers (with NoPE) in a 3:1 ratio. We vary the sliding window size across models. Each model has ~380M parameters and is pretrained on 10B tokens from FineWeb-Edu at a context length of 4K tokens.
+Further details are provided in the appendix.
 
 After pretraining, we examine attention heads. 
 Specifically, we look for <strong><em style="color: #d62728;">recall heads</em></strong> <d-cite key="recall_gap,retrieval_head"></d-cite>: the attention heads responsible for one of the crucial long-context modeling abilities: long-context recall.
