@@ -75,19 +75,27 @@ We discuss this in the next section.
 ## Repercussions of recall heads in SWA layers
 
 1. A recall head which is SWA can only attend to tokens within its window. 
-This means information outside their windows becomes harder to recall. 
+This means information outside their windows becomes harder to recall (Figure 4, top row). 
 This helps explain poor long-context performance of long windows in Figure 1.
+
+<figure class="l-page">
+  <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance">
+</figure>
+<div class="caption">
+  Figure 4. Recall accuracy as the needle moves further from the query. The dashed line marks the SWA window size and the grey region marks distances beyond it. Top row (4K pretrained models): the SWA 128 hybrid degrades gracefully as the distance grows. The SWA 1K and 2K hybrids, whose recall heads are in SWA layers, instead drop sharply once the needle goes out of the window. Bottom row (16K extended models): the same pattern persists after long-context extension, where recall drops sharply beyond the SWA window whenever the recall heads are SWA.
+</div>
 
 2. Moreover, the same heads that learn to perform recall during pretraining tend to retain that role after post-training <d-cite key="retrieval_head"></d-cite>.
 That is, if recall heads emerge in SWA layers during pretraining, they tend to continue serving as recall heads after post-training, especially during the long-context extension phase that typically uses a lower learning rate and only a fraction of the steps and data used in pretraining.
+We see this in our hybrids too: the top recall heads after long-context extension are still the same heads that were recall heads before (see Figure A4 in Appendix).
 
-Figure 4 shows that the same phenomenon persists after long-context extension: shorter windows still lead to better long-context recall, consistent with the limited reach of recall heads in SWA layers.
+Figure 5 shows that the same phenomenon persists after long-context extension: shorter windows still lead to better long-context recall, consistent with the limited reach of recall heads in SWA layers.
 
 <figure class="l-page">
   <img src="figures/window_sweep_ext.png" alt="Results after long-context extension from 4K to 16K">
 </figure>
 <div class="caption">
-  Figure 4. Results after long-context extension from 4K to 16K.
+  Figure 5. Results after long-context extension from 4K to 16K.
 </div>
 
 This result further generally highlights how choices made during pretraining shape what a model can achieve during post-training.
@@ -102,36 +110,36 @@ We train two such models: one where the ALiBi heads use full attention, and one 
   <img src="figures/alibi/zero_heads_arch.png" alt="Recall head locations in the ALiBi-NoPE hybrids">
 </figure>
 <div class="caption">
-  Figure 5. Location of the recall heads in the ALiBi-NoPE hybrids. With a 128 window, recall heads live in the NoPE heads (grey region). With full attention, they move to the ALiBi heads.
+  Figure 6. Location of the recall heads in the ALiBi-NoPE hybrids. With a 128 window, recall heads live in the NoPE heads (grey region). With full attention, they move to the ALiBi heads.
 </div>
 
-We observe the same phenomenon here: as we go from a 128 window to full attention, the recall heads move from the NoPE heads to the ALiBi heads (Figure 5). As before, removing these heads one at a time causes a large drop in recall, while removing random ALiBi or NoPE heads does not (Figure 6).
+We observe the same phenomenon here: as we go from a 128 window to full attention, the recall heads move from the NoPE heads to the ALiBi heads (Figure 6). As before, removing these heads one at a time causes a large drop in recall, while removing random ALiBi or NoPE heads does not (Figure 7).
 
 <figure class="l-page">
   <img src="figures/alibi/zero_heads_top3.png" alt="Recall drop when zeroing heads in the ALiBi-NoPE hybrids">
 </figure>
 <div class="caption">
-  Figure 6. Change in recall performance in the ALiBi-NoPE hybrids when one drops attention heads one at a time. The dashed line marks the accuracy with no heads removed. Recall drops sharply when a recall head is removed (orange for NoPE, purple for ALiBi), and barely changes for random heads.
+  Figure 7. Change in recall performance in the ALiBi-NoPE hybrids when one drops attention heads one at a time. The dashed line marks the accuracy with no heads removed. Recall drops sharply when a recall head is removed (orange for NoPE, purple for ALiBi), and barely changes for random heads.
 </div>
 
 <figure class="l-page">
   <img src="figures/alibi/window_sweep_alibi_copy.png" alt="ALiBi-NoPE hybrids at 4K">
 </figure>
 <div class="caption">
-  Figure 7. ALiBi-NoPE hybrids evaluated at the 4K pretraining length. The full attention variant performs slightly better at this length.
+  Figure 8. ALiBi-NoPE hybrids evaluated at the 4K pretraining length. The full attention variant performs slightly better at this length.
 </div>
 
 <figure class="l-page">
   <img src="figures/alibi/window_sweep_alibi_ext.png" alt="ALiBi-NoPE hybrids after long-context extension">
 </figure>
 <div class="caption">
-  Figure 8. ALiBi-NoPE hybrids after long-context extension from 4K to 16K. The full attention variant collapses at 8K and 16K.
+  Figure 9. ALiBi-NoPE hybrids after long-context extension from 4K to 16K. The full attention variant collapses at 8K and 16K.
 </div>
 
-At the 4K pretraining length, the full attention ALiBi recall heads do not decay much and the model performs slightly better than the sliding window variant (Figure 7). 
+At the 4K pretraining length, the full attention ALiBi recall heads do not decay much and the model performs slightly better than the sliding window variant (Figure 8). 
 
 But once the models are long-context finetuned, these same ALiBi recall heads can hurt since ALiBi fundamentally *forgets* old tokens.
-**Indeed, the tables completely flip**: the full attention variant, slightly ahead at 4K, now sees a sharp drop in long-context performance at 16K and falls far behind the sliding window variant (Figure 8).
+**Indeed, the tables completely flip**: the full attention variant, slightly ahead at 4K, now sees a sharp drop in long-context performance at 16K and falls far behind the sliding window variant (Figure 9).
 
 *This again shows how pretraining choices can drastically change performance after post-training. Moreover, it is hard to predict this downstream performance from relatively "short-context-ish" metrics <d-cite key="olmpool"></d-cite>.*
 
@@ -219,6 +227,18 @@ In contrast, removing randomly selected SWA or NoPE heads leaves recall close to
 </figure>
 <div class="caption">
   Figure A3. Recall accuracy after removing candidate heads, one at a time, across three random seeds of the 4K hybrid. The dashed line marks accuracy with no heads removed. Dark blue and orange bars denote SWA and NoPE candidate heads. Lighter bars denote random heads.
+</div>
+
+### Recall heads after long-context extension
+
+We repeat the recall head identification on the 16K extended models. 
+In every hybrid, the top recall heads after extension are the same heads that were recall heads before it: NoPE heads stay the recall heads at short windows, and SWA heads stay the recall heads at long windows.
+
+<figure class="l-page">
+  <img src="figures/zero_heads_top3_combined.png" alt="Top recall heads after long-context extension">
+</figure>
+<div class="caption">
+  Figure A4. Recall accuracy in the 16K extended models after removing the top recall heads, one at a time. To determine recall heads in the 16K extended models, we additionally include S-NIAH accuracy at 8K and 16K in the average.
 </div>
 
 ### How do we identify recall heads?
