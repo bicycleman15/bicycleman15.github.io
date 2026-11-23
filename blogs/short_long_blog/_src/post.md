@@ -18,10 +18,10 @@ bibliography: references.bib
 ## Introduction
 
 <figure class="l-page">
-  <img src="figures/recall_drop_4k.png" alt="Window size vs long-context performance">
+  <img src="figures/window_sweep.png" alt="Window size vs long-context performance">
 </figure>
 <div class="caption">
-  Figure 1. Longer sliding windows hurt long-context performance. Each red dot is a hybrid that interleaves sliding window attention (SWA) with full attention, where each is trained with a different SWA window size. This SWA-full interleaving is common in recent open-source models such as Ripple, Muse Glimmer, and Olmo 3 <d-cite key="ripple,glimmer,olmo3"></d-cite>.
+  Figure 1. Longer sliding windows hurt long-context performance.<d-footnote>RULER measures accuracy averaged over the three S-NIAH synthetic tasks at 4K sequence length. Recall measures how well the model retrieves information from natural-language documents. Perplexity measures language modeling performance on FineWeb-Edu. For more details, see <a href="#evaluation-details">Evaluation details</a> in the Appendix.</d-footnote> Each red dot is a hybrid that interleaves sliding window attention (SWA) with full attention, where each is trained with a different SWA window size. This SWA-full interleaving is common in recent open-source models such as Ripple, Muse Glimmer, and Olmo 3 <d-cite key="ripple,glimmer,olmo3"></d-cite>.
 </div>
 
 Recently released open-source models <d-cite key="ripple,glimmer,olmo3,gptoss"></d-cite> interleave sliding window attention (SWA) with full attention.
@@ -41,11 +41,14 @@ Let’s unpack what’s happening.
 ## What are the hybrids learning?
 
 We look inside attention-only hybrid models to understand what they learn differs with long versus short sliding windows.
-Following recent models <d-cite key="ripple,glimmer,olmo3"></d-cite>, we pretrain hybrid models that combine SWA layers (with RoPE) and full attention layers (with NoPE) in a 3:1 ratio. We vary the sliding window size across models. Each model has ~380M parameters and is pretrained on 10B tokens from FineWeb-Edu at a context length of 4K tokens.
+Following recent models <d-cite key="ripple,glimmer,olmo3"></d-cite>, we pretrain hybrid models that combine SWA layers (with RoPE) and full attention layers (with NoPE) in a 3:1 ratio. 
+We vary the sliding window size across models. Each model has ~380M parameters and is pretrained on 10B tokens from FineWeb-Edu at a context length of 4K tokens.
+Note that our SWA 4K hybrid is actually a full attention hybrid, since its window covers the entire 4K pretraining context.
 Further details are provided in the appendix.
 
 After pretraining, we examine attention heads. 
-Specifically, we look for <strong><em style="color: #d62728;">recall heads</em></strong> <d-cite key="recall_gap,retrieval_head"></d-cite>: the attention heads responsible for one of the crucial long-context modeling abilities: long-context recall.
+Specifically, we look for <strong><em style="color: #d62728;">recall heads</em></strong> <d-cite key="recall_gap,retrieval_head"></d-cite>: the attention heads responsible for in-context recall.<d-footnote>In-context recall is the ability to retrieve information that appeared earlier in the context, such as a function defined thousands of tokens before the line of code that calls it.</d-footnote> 
+In-context recall is one of the crucial abilities responsible for long-context modeling.
 
 ## Where do the recall heads live?
 
@@ -53,10 +56,10 @@ Specifically, we look for <strong><em style="color: #d62728;">recall heads</em><
   <img src="figures/zero_heads_arch.png" alt="Recall head locations in each hybrid">
 </figure>
 <div class="caption">
-  Figure 2. Location of the top <strong style="color: #d62728;">recall heads</strong> in each hybrid. Grey bands are the full-attention NoPE layers; white rows are SWA layers. Notice how the red squares move from the NoPE layers to the SWA layers as we increase window size. We identify these <strong style="color: #d62728;">recall heads</strong> using techniques inspired from Bick et al. <d-cite key="recall_gap"></d-cite>.
+  Figure 2. Location of the top <strong style="color: #d62728;">recall heads</strong> in each hybrid. Grey bands are the full-attention NoPE layers; white rows are SWA layers. Notice how the red squares move from the NoPE layers to the SWA layers as we increase window size. We identify these <strong style="color: #d62728;">recall heads</strong> by removing (or <em>zeroing out</em>) heads one at a time and measuring how much recall drops, using techniques inspired from Bick et al. <d-cite key="recall_gap"></d-cite> (see <a href="#how-do-we-identify-recall-heads">How do we identify recall heads?</a> in the Appendix).
 </div>
 
-We locate recall heads in each hybrid model using a slightly modified version of the method described in Bick et al. <d-cite key="recall_gap"></d-cite>. The appendix provides further details.
+We locate recall heads in each hybrid model using a slightly modified version of the method described in Bick et al. <d-cite key="recall_gap"></d-cite>. The appendix provides further details (see [How do we identify recall heads?](#how-do-we-identify-recall-heads)).
 
 A clear pattern emerges: as the sliding window size increases, the top recall heads increasingly reside in SWA layers (Figure 2).
 
@@ -67,7 +70,9 @@ Further, language modeling performance barely changes when one removes recall he
   <img src="figures/zero_heads_top3.png" alt="Recall drop when zeroing heads">
 </figure>
 <div class="caption">
-  Figure 3. Change in recall performance when one drops attention heads one at a time. Recall drops the most when we remove only recall heads, and remains the same when one drop random heads. This is evidence that the identified heads are most probably recall heads <d-cite key="recall_gap"></d-cite>.
+  Figure 3. Change in recall performance when one drops attention heads one at a time, measured on held-out samples. 
+  Recall drops the most when we remove recall heads, and remains the same when one drops random heads. 
+  This is evidence that these heads are <em>most probably</em> responsible for the in-context recall mechanism in the model <d-cite key="recall_gap"></d-cite>.
 </div>
 
 The emergence of recall heads in SWA layers not only has some repercussions downstream, but importantly offers an explanation to the counterintuitive phenomenon we observed in Figure 1.
@@ -77,7 +82,7 @@ We discuss this in the next section.
 
 1. A recall head which is SWA can only attend to tokens within its window. 
 This means information outside their windows becomes harder to recall (Figure 4, top row). 
-This helps explain poor long-context performance <d-footnote>At the 4K pretraining context length, our SWA 4K hybrid is effectively full attention in every layer. It still does poorly at long contexts, likely because RoPE struggles to generalize from short pretraining documents (see <a href="#why-rope-fails">Why RoPE fails?</a> in the Appendix).</d-footnote> of long windows in Figure 1.
+This helps explain the poor<d-footnote>At the 4K pretraining context length, our SWA 4K hybrid is effectively full attention in every layer. Thus, it can observe the entire context at 4K evaluations, but it still does poorly. This could be because RoPE struggles to generalize from short pretraining documents. See <a href="#why-rope-fails">Why RoPE fails?</a> in the Appendix for details.</d-footnote> long-context performance of long windows in Figure 1.
 
 <figure class="l-page">
   <img src="figures/recall_vs_distance_128_1k_2k.png" alt="Recall accuracy versus needle-query distance">
@@ -96,12 +101,12 @@ Figure 5 shows that the same phenomenon persists after long-context extension: s
   <img src="figures/window_sweep_ext.png" alt="Results after long-context extension from 4K to 16K">
 </figure>
 <div class="caption">
-  Figure 5. Results after long-context extension from 4K to 16K.
+  Figure 5. Results after long-context extension from 4K to 16K.<d-footnote> Perplexity is measured at 16K context length on long books from the <code>books3</code> dataset.</d-footnote>
 </div>
 
 This result further generally highlights how choices made during pretraining shape what a model can achieve during post-training.
 
-## Does this hold on a different model architecture?
+## Does this hold elsewhere?
 
 We experiment with a different attention-only hybrid that mixes ALiBi and NoPE *heads* in a 1:1 ratio within every layer: half the heads in each layer use ALiBi and the other half use NoPE. 
 This ALiBi-NoPE hybrid has been studied before under the name NAPE <d-cite key="jelassi2024repeat,vasylenko2025nape"></d-cite>. 
@@ -154,14 +159,14 @@ It may be that these heads pick up recall faster than the full-attention NoPE he
 Once the model enters this local minimum, it may be hard for it to recover.
 
 This goes to show that just _slapping_ together two components that are good at separate things need not make them take up those same roles when combined. 
-Learning dynamics and optimization dictates what each component picks up.
+Learning dynamics and optimization dictate what each component picks up.
 
 
 ### What can be done then?
 
 1. **One obvious thing to do is to pretrain on longer sequences, say 8K.**
-This will force the full attention NoPE heads to pick up recall since the sliding windows probably cannot reduce loss on these long seqeunces.
-One must ensure during that the underlying documents that are sequence packed to 8K are themselves long.
+This will force the full attention NoPE heads to pick up recall since the sliding windows probably cannot reduce loss on these long sequences.
+One must ensure that the underlying documents that are sequence packed to 8K are themselves long.
 For example, FineWeb-Edu (100B split) has only ~10% documents that are longer than 1K tokens (and only ~3% documents longer than 4K). As a result, naively increasing the pretraining sequence length to 8K should not help much in the case of FineWeb-Edu.
 
 2. **Can we somehow change this learning dynamic of SWA heads picking up recall?** One approach, explored in SWAX, is to vary the sliding window size during training. Shorter windows encourage the model to use its long-range recurrent memory for recall <d-cite key="swax"></d-cite>. 
@@ -181,10 +186,10 @@ Where the model learns to perform recall during pretraining therefore matters fo
 ## Limitations and Future Work
 
 We work with relatively small models and data scale (~380M parameters trained on 10B tokens). 
-We'd be excited to see whether these findings hold at larger scales, at different hybrid ratios, and how do the learning dynamics change when more long-context data is incorporated in the pretraining data mix.
+We'd be excited to see whether these findings hold at larger scales, at different hybrid ratios, and do the learning dynamics change when more long-context data is incorporated in the pretraining data mix.
 
 Our analysis also focuses on attention-only hybrids.
-Extending this to hybrids that combine attention with linear recurrence is another direction for future work. 
+Extending this to hybrids that combine attention with linear recurrences <d-cite key="mamba2,kda,gdn"></d-cite> is another direction for future work. 
 
 In particular, there is a possibility that linear recurrent layers can be designed to *deliberately* handle _shorter-range_ language modeling, encouraging full-attention NoPE layers to take up recall.
 
@@ -317,5 +322,6 @@ We warm up the learning rate to `1e-5` over the first 20 steps and hold it const
 
 ### Evaluation details
 
-We evaluate long-context performance on RULER S-NIAH-1, S-NIAH-2, and S-NIAH-3 tasks using 100 samples per task. 
+We evaluate long-context performance on RULER S-NIAH-1, S-NIAH-2, and S-NIAH-3 tasks, at 4K sequence length, using 100 samples per task.
 We also measure "natural language" recall performance on SWDE and FDA.
+Perplexity is measured on a held-out set from FineWeb-Edu at 4K sequence length.

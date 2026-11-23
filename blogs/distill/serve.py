@@ -51,7 +51,8 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, fmt, *args):
-        if ".build-stamp" in (args[0] if args else ""):
+        # args[0] is the request line for normal requests, but an HTTPStatus for errors.
+        if args and ".build-stamp" in str(args[0]):
             return
         super().log_message(fmt, *args)
 
