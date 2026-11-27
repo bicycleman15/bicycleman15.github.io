@@ -151,11 +151,16 @@ d-article .katex-display {
   margin: 0.5em 0;
 }
 
-/* Keep figures within the article column */
-d-article figure.l-page {
+/* Figures are centred in the article column, narrower than the text.
+   A caption is exactly as wide as its figure. */
+d-article figure.l-page,
+d-article figure.l-page + .caption {
   grid-column: 3 / -3;
   justify-self: center;
-  width: 90%;
+  box-sizing: border-box;
+  width: 60%;
+  /* never narrower than 400px, unless the column itself is */
+  min-width: min(100%, 400px);
 }
 d-article figure.l-body {
   grid-column: text;
@@ -247,7 +252,8 @@ d-article d-contents nav ul li {
 }
 
 @media (max-width: 767px) {
-  d-article figure.l-page {
+  d-article figure.l-page,
+  d-article figure.l-page + .caption {
     width: 100%;
   }
 }

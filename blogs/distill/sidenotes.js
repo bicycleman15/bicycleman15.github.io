@@ -4,8 +4,10 @@
    marker in the text (the look of alexzhang13.github.io). Distill's hover box and the
    footnote list at the end of the post are switched off while sidenotes are showing.
 
-   When the right margin is too narrow, nothing changes: Distill's default footnotes
-   (hover box + list at the end) are used. */
+   When the right margin is too narrow, Distill's default footnotes (hover box + list at
+   the end) are used.
+
+   In both cases, the stray spaces Distill renders around each footnote number are removed. */
 (function () {
   var NOTE_W = 240; // preferred sidenote width, px
   var MIN_W = 150; // below this, fall back to Distill's default footnotes
@@ -40,6 +42,15 @@
         var style = document.createElement("style");
         style.textContent = ":host([data-sidenote]) d-hover-box { display: none !important; }";
         fn.shadowRoot.appendChild(style);
+
+        // Distill's template leaves line breaks around the marker, which render as a
+        // space on each side of the footnote number. Remove them.
+        [fn.shadowRoot, fn.shadowRoot.querySelector("sup")].forEach(function (parent) {
+          if (!parent) return;
+          Array.prototype.slice.call(parent.childNodes).forEach(function (node) {
+            if (node.nodeType === Node.TEXT_NODE && !node.textContent.trim()) parent.removeChild(node);
+          });
+        });
       }
 
       fn.addEventListener("click", function () {
