@@ -10,7 +10,9 @@ Writes <post_dir>/index.html
 Front matter keys:
     title, description, date (YYYY-MM-DD), authors (list of {name, url?, affiliations: {name, url?}}),
     bibliography (filename relative to <post_dir>, default references.bib),
-    home_url / home_label (optional, link shown above the title)
+    home_url / home_label (optional, link shown above the title),
+    collapsed (optional, list of ## section titles to show folded: the section and each ###
+    subsection in it become <details> that start closed)
 
 Dependencies: pyyaml, markdown  (pip install pyyaml markdown)
 """
@@ -47,6 +49,7 @@ PAGE = """<!DOCTYPE html>
   <link rel="stylesheet" href="{rel}/distill/post.css">
   <script src="{rel}/distill/template.v2.js"></script>
   <script src="{rel}/distill/sidenotes.js" defer></script>
+  <script src="{rel}/distill/fold.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="{home_url}">{home_label}</a></nav>
@@ -172,6 +175,34 @@ def render_markdown(md_body):
     return md.convert(md_body)
 
 
+def fold_sections(body, titles):
+    """Wraps each ## section named in titles, and each ### subsection in it, in a closed <details>."""
+    wanted = {str(t).strip() for t in titles or []}
+    if not wanted:
+        return body
+
+    def fold(part, tag):
+        m = re.match(rf"<{tag}[^>]*>.*?</{tag}>", part, re.S)
+        return f'<details class="fold">\n<summary>{m.group(0)}</summary>\n{part[m.end():].lstrip()}</details>\n'
+
+    out = []
+    for part in re.split(r"(?=<h2[\s>])", body):
+        m = re.match(r"<h2[^>]*>(.*?)</h2>", part, re.S)
+        if not m or re.sub(r"<[^>]+>", "", m.group(1)).strip() not in wanted:
+            out.append(part)
+            continue
+        # scripts at the very end of the post stay outside the fold
+        lines = part.rstrip("\n").split("\n")
+        tail = []
+        while lines and (not lines[-1].strip() or re.fullmatch(r"\s*<script\b.*</script>\s*", lines[-1])):
+            tail.insert(0, lines.pop())
+        section = "\n".join(lines) + "\n"
+        subs = re.split(r"(?=<h3[\s>])", section[m.end():])
+        inner = subs[0] + "".join(fold(s, "h3") for s in subs[1:])
+        out.append(fold(m.group(0) + inner, "h2") + "\n".join(tail) + ("\n" if tail else ""))
+    return "".join(out)
+
+
 def build(post_dir, dev=False):
     post_dir = Path(post_dir).resolve()
     src = post_dir / "_src" / "post.md"
@@ -211,7 +242,7 @@ def build(post_dir, dev=False):
         authors_meta=html.escape(", ".join(a["author"] for a in front["authors"]), quote=True),
         front_matter_json=json.dumps(front, indent=2),
         toc=build_toc(body_md),
-        body=render_markdown(body_md),
+        body=fold_sections(render_markdown(body_md), fm.get("collapsed")),
         bibliography=bibliography,
         rel=rel,
         home_url=home_url,

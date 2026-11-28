@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../distill/post.css">
   <script src="../distill/template.v2.js"></script>
   <script src="../distill/sidenotes.js" defer></script>
+  <script src="../distill/fold.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="../../">Jatin Prakash</a></nav>
@@ -80,8 +81,10 @@
       </nav>
     </d-contents>
 <h2 id="introduction">Introduction</h2>
-<figure class="l-page">
-  <img src="figures/window_sweep.png" alt="Window size vs long-context performance">
+<figure class="l-page anim-fig" id="fig-window-sweep">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Window size vs long-context performance"></svg>
+  <noscript><img src="figures/window_sweep.png" alt="Window size vs long-context performance"></noscript>
 </figure>
 <div class="caption">
   Figure 1. Longer sliding windows hurt long-context performance<d-footnote> RULER measures accuracy averaged over the three S-NIAH synthetic tasks at 4K sequence length. Recall measures how well the model retrieves information from natural-language documents. Perplexity measures language modeling performance at 4K contexts on FineWeb-Edu. For more details, see <a href="#evaluation-details">Evaluation details</a> in the Appendix.</d-footnote>. Each red dot is a hybrid that interleaves sliding window attention (SWA) with full attention, where each is trained with a different SWA window size. This SWA-full interleaving is common in recent open-source models such as Muse Glimmer, Inkling, MAI and OLMo 3<d-cite key="glimmer,inkling2small,mai_base1,olmo3"></d-cite>.
@@ -106,19 +109,23 @@ Further details are provided in the appendix.</p>
 Specifically, we look for <strong><em style="color: #d62728;">recall heads</em></strong> <d-cite key="recall_gap,retrieval_head"></d-cite>: the attention heads responsible for in-context recall<d-footnote>In-context recall is the ability to retrieve information that appeared earlier in the context, such as a function defined thousands of tokens before the line of code that calls it.</d-footnote>.
 In-context recall is one of the crucial abilities responsible for long-context modeling.</p>
 <h2 id="where-do-the-recall-heads-live">Where do the recall heads live?</h2>
-<figure class="l-page">
-  <img src="figures/zero_heads_arch.png" alt="Recall head locations in each hybrid">
+<figure class="l-page anim-fig" id="fig-recall-heads">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 392" role="img" aria-label="Recall head locations in each hybrid"></svg>
+  <noscript><img src="figures/zero_heads_arch.png" alt="Recall head locations in each hybrid"></noscript>
 </figure>
 <div class="caption">
-  Figure 2. Location of the top <strong style="color: #d62728;">recall heads</strong> in each hybrid. Grey bands are the full-attention NoPE layers; white rows are SWA layers. Notice how the red squares move from the NoPE layers to the SWA layers as we increase window size. We identify these <strong style="color: #d62728;">recall heads</strong> by removing (or <em>zeroing out</em>) heads one at a time and measuring how much recall drops, using techniques inspired from Bick et al. <d-cite key="recall_gap"></d-cite> (see <a href="#how-do-we-identify-recall-heads">How do we identify recall heads?</a> in the Appendix).
+  Figure 2. Location of the top <strong style="color: #d62728;">recall heads</strong> in each hybrid. Grey bands are the full-attention NoPE layers; white rows are SWA layers. Notice how the red squares move from the NoPE layers to the SWA layers as we increase window size. We identify these <strong style="color: #d62728;">recall heads</strong> by removing (or zeroing out) heads one at a time and measuring how much recall drops, using techniques inspired from Bick et al. <d-cite key="recall_gap"></d-cite> (see <a href="#how-do-we-identify-recall-heads">How do we identify recall heads?</a> in the Appendix).
 </div>
 
 <p>We locate recall heads in each hybrid model using a slightly modified version of the method described in Bick et al. <d-cite key="recall_gap"></d-cite>. The appendix provides further details (see <a href="#how-do-we-identify-recall-heads">How do we identify recall heads?</a>).</p>
 <p>A clear pattern emerges: as the sliding window size increases, the top recall heads increasingly reside in SWA layers (Figure 2).</p>
 <p>As further evidence that these heads are responsible for recall, we plot the drop in recall when we remove them one at a time (Figure 3). 
 Moreover, language modeling performance barely changes when we remove recall heads (see Figure A2 in the Appendix).</p>
-<figure class="l-page">
-  <img src="figures/zero_heads_top3.png" alt="Recall drop when zeroing heads">
+<figure class="l-page anim-fig" id="fig-recall-drop">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 284" role="img" aria-label="Recall drop when zeroing heads"></svg>
+  <noscript><img src="figures/zero_heads_top3.png" alt="Recall drop when zeroing heads"></noscript>
 </figure>
 <div class="caption">
   Figure 3. Change in recall performance when one drops attention heads one at a time, measured on held-out samples. 
@@ -134,8 +141,10 @@ We discuss this in the next section.</p>
 This means information outside their windows becomes harder to recall (Figure 4). 
 This helps explain the poor<d-footnote>At the 4K pretraining context length, our SWA 4K hybrid is effectively full attention in every layer. Thus, it can observe the entire context at 4K evaluations, but it still does poorly. This could be because RoPE struggles to generalize from short pretraining documents. See <a href="#why-rope-fails">Why RoPE fails?</a> in the Appendix for details.</d-footnote> long-context performance of long windows in Figure 1.</li>
 </ol>
-<figure class="l-page">
-  <img src="figures/recall_vs_distance_128_1k_2k_4k.png" alt="Recall accuracy versus needle-query distance for the 4K pretrained models">
+<figure class="l-page anim-fig" id="fig-recall-distance">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Recall accuracy versus needle-query distance for the 4K pretrained models"></svg>
+  <noscript><img src="figures/recall_vs_distance_128_1k_2k_4k.png" alt="Recall accuracy versus needle-query distance for the 4K pretrained models"></noscript>
 </figure>
 <div class="caption">
   Figure 4. Recall accuracy of the 4K pretrained models as the needle moves further from the query. The dashed line marks the SWA window size and the grey region marks distances beyond it. Notice how SWA 1K and 2K hybrids, whose recall heads are in SWA layers, drop sharply once the needle goes out of the window.
@@ -146,24 +155,30 @@ This helps explain the poor<d-footnote>At the 4K pretraining context length, our
 That is, if recall heads emerge in SWA layers during pretraining, they tend to continue serving as recall heads after post-training, especially during the long-context extension phase that typically uses a lower learning rate and only a fraction of the steps and data used in pretraining.
 We see this in our hybrids too: the top recall heads after long-context extension are still the same heads that were recall heads before (Figure 5).</li>
 </ol>
-<figure class="l-page">
-  <img src="figures/zero_heads_top3_combined.png" alt="Top recall heads after long-context extension">
+<figure class="l-page anim-fig" id="fig-recall-drop-ext">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 284" role="img" aria-label="Top recall heads after long-context extension"></svg>
+  <noscript><img src="figures/zero_heads_top3_combined.png" alt="Top recall heads after long-context extension"></noscript>
 </figure>
 <div class="caption">
   Figure 5. Recall accuracy in the 16K extended models after removing the top recall heads, one at a time. To determine recall heads in the 16K extended models, we additionally include S-NIAH accuracy at 8K and 16K in the average.
 </div>
 
 <p>Figure 6 shows that the same phenomenon persists after long-context extension: shorter windows still lead to better long-context recall, consistent with the limited reach of recall heads in SWA layers.</p>
-<figure class="l-page">
-  <img src="figures/window_sweep_ext.png" alt="Results after long-context extension from 4K to 16K">
+<figure class="l-page anim-fig" id="fig-window-sweep-ext">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Results after long-context extension from 4K to 16K"></svg>
+  <noscript><img src="figures/window_sweep_ext.png" alt="Results after long-context extension from 4K to 16K"></noscript>
 </figure>
 <div class="caption">
   Figure 6. Results after long-context extension from 4K to 16K<d-footnote> Perplexity is measured at 16K context length on long books from the <code>pg19</code> dataset.</d-footnote>.
 </div>
 
 <p>Recall also still drops sharply beyond the SWA window after long-context extension (Figure 7).</p>
-<figure class="l-page">
-  <img src="figures/recall_vs_distance_128_1k_2k_16k.png" alt="Recall accuracy versus needle-query distance after long-context extension">
+<figure class="l-page anim-fig" id="fig-recall-distance-ext">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 330" role="img" aria-label="Recall accuracy versus needle-query distance after long-context extension"></svg>
+  <noscript><img src="figures/recall_vs_distance_128_1k_2k_16k.png" alt="Recall accuracy versus needle-query distance after long-context extension"></noscript>
 </figure>
 <div class="caption">
   Figure 7. Same as Figure 4, but for the 16K extended models. The same pattern persists after long-context extension: the SWA 128 hybrid degrades gracefully as the distance grows, while recall drops sharply beyond the SWA window whenever the recall heads are SWA.
@@ -174,24 +189,30 @@ We see this in our hybrids too: the top recall heads after long-context extensio
 <p>We experiment with a different attention-only hybrid that mixes ALiBi and NoPE <em>heads</em> in a 1:1 ratio within every layer: half the heads in each layer use ALiBi and the other half use NoPE. 
 This ALiBi-NoPE hybrid has been studied before under the name NAPE <d-cite key="jelassi2024repeat,vasylenko2025nape"></d-cite>. 
 We train two such models: one where the ALiBi heads use full attention, and one where they use a sliding window of size 128.</p>
-<figure class="l-page">
-  <img src="figures/alibi/zero_heads_arch.png" alt="Recall head locations in the ALiBi-NoPE hybrids">
+<figure class="l-page anim-fig" id="fig-alibi-heads">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 428" role="img" aria-label="Recall head locations in the ALiBi-NoPE hybrids"></svg>
+  <noscript><img src="figures/alibi/zero_heads_arch.png" alt="Recall head locations in the ALiBi-NoPE hybrids"></noscript>
 </figure>
 <div class="caption">
   Figure 8. Location of the recall heads in the ALiBi-NoPE hybrids. With a 128 window, recall heads live in the NoPE heads (grey region). With full attention, they move to the ALiBi heads.
 </div>
 
 <p>We observe the same phenomenon here: as we go from a 128 window to full attention, the recall heads move from the NoPE heads to the ALiBi heads (Figure 8). As before, removing these heads one at a time causes a large drop in recall, while removing random ALiBi or NoPE heads does not (Figure 9).</p>
-<figure class="l-page">
-  <img src="figures/alibi/zero_heads_top3.png" alt="Recall drop when zeroing heads in the ALiBi-NoPE hybrids">
+<figure class="l-page anim-fig" id="fig-alibi-drop">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 284" role="img" aria-label="Recall drop when zeroing heads in the ALiBi-NoPE hybrids"></svg>
+  <noscript><img src="figures/alibi/zero_heads_top3.png" alt="Recall drop when zeroing heads in the ALiBi-NoPE hybrids"></noscript>
 </figure>
 <div class="caption">
   Figure 9. Change in recall performance in the ALiBi-NoPE hybrids when one drops attention heads one at a time. The dashed line marks the accuracy with no heads removed. Recall drops sharply when a recall head is removed (orange for NoPE, purple for ALiBi), and barely changes for random heads.
 </div>
 
 <p>At the 4K pretraining length, the full attention ALiBi recall heads do not decay much and the model performs slightly better than the sliding window variant (Figure 10).</p>
-<figure class="l-page">
-  <img src="figures/alibi/window_sweep_alibi_copy.png" alt="ALiBi-NoPE hybrids at 4K">
+<figure class="l-page anim-fig" id="fig-alibi-sweep">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 270" role="img" aria-label="ALiBi-NoPE hybrids at 4K"></svg>
+  <noscript><img src="figures/alibi/window_sweep_alibi_copy.png" alt="ALiBi-NoPE hybrids at 4K"></noscript>
 </figure>
 <div class="caption">
   Figure 10. <strong>Before long-context extension:</strong> ALiBi-NoPE hybrids evaluated at the 4K pretraining length, just after pretraining. The full attention variant performs slightly better at this length.
@@ -199,8 +220,10 @@ We train two such models: one where the ALiBi heads use full attention, and one 
 
 <p>But once the models are long-context finetuned, these same ALiBi recall heads can hurt since ALiBi fundamentally <em>forgets</em> old tokens.
 <strong>Indeed, the tables completely flip</strong>: the full attention variant, slightly ahead at 4K, now sees a sharp drop in long-context performance at 16K and falls far behind the sliding window variant (Figure 11).</p>
-<figure class="l-page">
-  <img src="figures/alibi/window_sweep_alibi_ext.png" alt="ALiBi-NoPE hybrids after long-context extension">
+<figure class="l-page anim-fig" id="fig-alibi-sweep-ext">
+  <button type="button" class="replay">Replay</button>
+  <svg viewBox="0 0 720 270" role="img" aria-label="ALiBi-NoPE hybrids after long-context extension"></svg>
+  <noscript><img src="figures/alibi/window_sweep_alibi_ext.png" alt="ALiBi-NoPE hybrids after long-context extension"></noscript>
 </figure>
 <div class="caption">
   Figure 11. <strong>After long-context extension:</strong> ALiBi-NoPE hybrids after long-context extension from 4K to 16K. The full attention variant collapses at 8K and 16K.
@@ -245,8 +268,10 @@ Extending this to hybrids that combine attention with linear recurrences <d-cite
 <p>In particular, there is a possibility that linear recurrent layers can be designed to <em>deliberately</em> handle <em>shorter-range</em> language modeling, encouraging full-attention NoPE layers to take up recall.</p>
 <h2 id="acknowledgements">Acknowledgements</h2>
 <p>We thank XYZ.</p>
-<h2 id="appendix">Appendix</h2>
-<h3 id="recall-drops-on-all-candidate-heads">Recall drops on all candidate heads</h3>
+<details class="fold">
+<summary><h2 id="appendix">Appendix</h2></summary>
+<details class="fold">
+<summary><h3 id="recall-drops-on-all-candidate-heads">Recall drops on all candidate heads</h3></summary>
 <p>Figure 3 in the main text shows only the top recall heads. Here, we show the recall drop for every candidate head that passed the shortlisting stage (see &ldquo;How do we identify recall heads?&rdquo; below), including those that did not make it into the top recall heads.</p>
 <figure class="l-page">
   <img src="figures/zero_heads_all_tested.png" alt="Recall drop when zeroing each candidate head">
@@ -257,7 +282,9 @@ Extending this to hybrids that combine attention with linear recurrences <d-cite
 
 <p>The same pattern holds across all candidates: as the window size increases, the candidate heads that hurt recall when removed shift from NoPE layers (orange) to SWA layers (blue). In the SWA 128 hybrid, the heads causing the largest drops are NoPE heads. By SWA 1K and beyond, almost all of them are SWA heads. 
 Dropping a random head barely changes recall in any model.</p>
-<h3 id="lm-evals-on-the-dropped-heads">LM evals on the dropped heads</h3>
+</details>
+<details class="fold">
+<summary><h3 id="lm-evals-on-the-dropped-heads">LM evals on the dropped heads</h3></summary>
 <figure class="l-page">
   <img src="figures/lm_sanity_top3.png" alt="LM performance when dropping heads">
 </figure>
@@ -265,7 +292,9 @@ Dropping a random head barely changes recall in any model.</p>
   Figure A2. Change in language modeling performance when one drops attention heads one at a time. This barely changes when one drops recall heads, meaning the identified recall heads are responsible for recalling stuff
 </div>
 
-<h3 id="robustness-across-random-seeds">Robustness across random seeds</h3>
+</details>
+<details class="fold">
+<summary><h3 id="robustness-across-random-seeds">Robustness across random seeds</h3></summary>
 <p>To ensure that this phenomenon is not specific to a particular initialization or training order, we repeat the 4K-window hybrid experiment with three random seeds. 
 Across all three runs, recall heads tend to predominantly emerge in SWA layers. 
 In contrast, removing randomly selected SWA or NoPE heads leaves recall close to the no-ablation baseline.</p>
@@ -276,7 +305,9 @@ In contrast, removing randomly selected SWA or NoPE heads leaves recall close to
   Figure A3. Recall accuracy after removing candidate heads, one at a time, across three random seeds of the 4K hybrid. The dashed line marks accuracy with no heads removed. Dark blue and orange bars denote SWA and NoPE candidate heads. Lighter bars denote random heads.
 </div>
 
-<h3 id="recall-versus-needle-distance-for-all-window-sizes">Recall versus needle distance for all window sizes</h3>
+</details>
+<details class="fold">
+<summary><h3 id="recall-versus-needle-distance-for-all-window-sizes">Recall versus needle distance for all window sizes</h3></summary>
 <p>Figures 4 and 7 in the main text show three of the five hybrids. Figure A4 shows all five, including SWA 512 and SWA 4K, which we discuss below.</p>
 <figure class="l-page">
   <img src="figures/recall_vs_distance.png" alt="Recall accuracy versus needle-query distance for all window sizes">
@@ -292,7 +323,9 @@ Still, recall does not go to zero beyond the window, meaning the full-attention 
 <p><em>Why does SWA 4K drop before its window?</em> In this case, recall drops even within the 4K window. 
 The drop is likely because the pretraining data is short, as only ~10% of documents in FineWeb-Edu are longer than 1K tokens. 
 The SWA 4K recall heads use RoPE, which struggles at query-needle offsets it rarely sees during training (see <a href="#why-rope-fails">Why RoPE fails?</a> below).</p>
-<h3 id="why-rope-fails">Why RoPE fails?</h3>
+</details>
+<details class="fold">
+<summary><h3 id="why-rope-fails">Why RoPE fails?</h3></summary>
 <p>With RoPE <d-cite key="rope"></d-cite>, the attention score between a query at position $i$ and a key at position $j$ depends on the positions only through their offset $i - j$:
 $$a_{ij} = (R_i\, q_i)^\top (R_j\, k_j) = q_i^\top R_{j-i}\, k_j,$$
 where $R_p$ is the RoPE rotation matrix for position $p$. 
@@ -301,7 +334,9 @@ RoPE works well for the offsets $i - j$ it sees during training, but struggles t
 FineWeb-Edu documents are short: in the 100B split, only ~10% of documents are longer than 1K tokens, and only ~3% are longer than 4K. 
 So $(i, j)$ pairs from the same document with $|i - j|$ larger than 1K can only come from that ~10% of documents, and offsets close to 4K only from the ~3%. 
 Needles far from the query therefore fall at offsets that the RoPE recall heads have barely been trained on, even though these offsets are within the window.</p>
-<h3 id="how-do-we-identify-recall-heads">How do we identify recall heads?</h3>
+</details>
+<details class="fold">
+<summary><h3 id="how-do-we-identify-recall-heads">How do we identify recall heads?</h3></summary>
 <p>We identify recall heads by testing how much recall deteriorates when a head is disabled. Following the ablation approach of Bick et al. <d-cite key="recall_gap"></d-cite>, we disable one head at a time by zeroing its slice of the input to the attention output projection, leaving the rest of the model unchanged.</p>
 <p>We adapt their procedure because models at our scale fail on the multi-key retrieval tasks used in their work. 
 Running the full recall evaluation for all 384 heads across every task and context length would also be costly. 
@@ -327,17 +362,29 @@ These small effects provide supporting evidence that the identified recall heads
 <p>For each head that we dropped, we also measure language-modeling perplexity and HellaSwag accuracy. 
 The identified recall heads cause little degradation in either metric, despite substantially reducing recall. 
 This provides further evidence that these heads contribute primarily to recall.</p>
-<h3 id="training-details">Training details</h3>
+</details>
+<details class="fold">
+<summary><h3 id="training-details">Training details</h3></summary>
 <p>We use the <code>L24D1024H16</code> configuration: 24 layers, a hidden dimension of 1024, and 16 attention heads per layer, totaling approximately 380M parameters.</p>
 <p>We pretrain on 10B tokens from FineWeb-Edu with a context length of 4K tokens and a batch size of 0.5M tokens. 
 We use AdamW, warming up the learning rate to a peak of <code>8e-4</code> over the first 1B tokens, then applying cosine decay to a final learning rate of <code>8e-5</code>.</p>
 <p>After pretraining, we perform a short long-context extension phase using 16K-token sequences from <code>pg19</code>. 
 We train for 100M tokens with an increased batch size of 1M tokens, corresponding to 100 steps. 
 We warm up the learning rate to <code>1e-5</code> over the first 20 steps and hold it constant for the remaining 80 steps.</p>
-<h3 id="evaluation-details">Evaluation details</h3>
+</details>
+<details class="fold">
+<summary><h3 id="evaluation-details">Evaluation details</h3></summary>
 <p>We evaluate long-context performance on RULER S-NIAH-1, S-NIAH-2, and S-NIAH-3 tasks, at 4K sequence length, using 100 samples per task.
 We also measure &ldquo;natural language&rdquo; recall performance on SWDE and FDA.
 Perplexity is measured on a held-out set from FineWeb-Edu at 4K sequence length.</p>
+</details>
+</details>
+<script defer src="figures/anim/common.js"></script>
+<script defer src="figures/anim/window_sweep.js"></script>
+<script defer src="figures/anim/recall_heads.js"></script>
+<script defer src="figures/anim/recall_drop.js"></script>
+<script defer src="figures/anim/recall_distance.js"></script>
+
   </d-article>
 
   <d-appendix>
