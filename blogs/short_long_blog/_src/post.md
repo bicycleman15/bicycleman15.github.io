@@ -3,15 +3,15 @@ title: Why do short windows help at long contexts? A mechanistic perspective
 description: "Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining."
 date: 2026-11-09
 authors:
-# - name: Jatin Prakash
-# #   affiliations:
-# #     name: New York University
-# - name: Luke McDermott
-# #   affiliations:
-# #     name: UC San Diego
-# - name: Nimit Sohoni
-#   affiliations:
-#     name: Cartesia
+- name: Jatin Prakash
+  affiliations:
+    name: New York University
+- name: Luke McDermott
+  affiliations:
+    name: UC San Diego
+- name: Nimit Sohoni
+  affiliations:
+    name: Cartesia
 bibliography: references.bib
 collapsed: [Appendix]
 ---
@@ -237,6 +237,20 @@ In particular, there is a possibility that linear recurrent layers can be design
 ## Acknowledgements
 
 We thank XYZ.
+
+## Citation
+
+Feel free to cite this blog with the following:
+
+<div class="bibtex">
+<div class="bibtex-bar"><span class="bibtex-lang">BibTeX</span><button type="button" class="bibtex-copy">Copy</button></div>
+<pre><span class="tok-type">@misc</span><span class="tok-punct">{</span><span class="tok-key">prakash2026shortwindows</span><span class="tok-punct">,</span>
+  <span class="tok-field">title</span>  <span class="tok-punct">=</span> <span class="tok-str">{Why do short windows help at long contexts? A mechanistic perspective}</span><span class="tok-punct">,</span>
+  <span class="tok-field">author</span> <span class="tok-punct">=</span> <span class="tok-str">{Prakash, Jatin and McDermott, Luke and Sohoni, Nimit}</span><span class="tok-punct">,</span>
+  <span class="tok-field">year</span>   <span class="tok-punct">=</span> <span class="tok-num">{2026}</span><span class="tok-punct">,</span>
+  <span class="tok-field">url</span>    <span class="tok-punct">=</span> <span class="tok-str">{https://bicycleman15.github.io/blogs/short_long_blog/}</span>
+<span class="tok-punct">}</span></pre>
+</div>
 
 ## Appendix
 

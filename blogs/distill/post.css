@@ -5,6 +5,7 @@
 
 :root {
   --global-bg-color: #ffffff;
+  --global-card-bg-color: #ffffff; /* Distill's hover boxes */
   --global-text-color: #000000;
   --global-text-color-light: #828282;
   --global-theme-color: #1772d0;   /* link color, matches the homepage */
@@ -596,6 +597,64 @@ d-article details:not(.fold) {
 d-article details:not(.fold) summary {
   color: var(--global-theme-color);
 }
+
+/* BibTeX card in the Citation section (the look of alexzhang13.github.io's code cards) */
+d-article .bibtex {
+  grid-column: 3 / -3;
+  border: 1px solid #d5dae2;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #1c232b;
+  margin-bottom: 1em;
+}
+d-article .bibtex-bar {
+  display: flex;
+  align-items: center;
+  padding: 7px 12px;
+  background: #f1f3f6;
+  border-bottom: 1px solid #d5dae2;
+}
+d-article .bibtex-lang {
+  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5a6570;
+}
+d-article .bibtex-copy {
+  margin-left: auto;
+  font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5a6570;
+  background: #ffffff;
+  border: 1px solid #d5dae2;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+d-article .bibtex-copy:hover {
+  color: #1c232b;
+  border-color: #5a6570;
+}
+d-article .bibtex-copy.ok {
+  color: #15803d;
+  border-color: #15803d;
+  background: rgba(21, 128, 61, 0.08);
+}
+d-article .bibtex pre {
+  margin: 0;
+  padding: 12px 14px;
+  background: none;
+  font: 400 12.5px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  overflow-x: auto;
+}
+d-article .bibtex .tok-type { color: #7c3aed; }
+d-article .bibtex .tok-key { color: #2563eb; }
+d-article .bibtex .tok-str { color: #15803d; }
+d-article .bibtex .tok-num { color: #b45309; }
+d-article .bibtex .tok-punct { color: #5a6570; }
 
 /* Folded sections (build.py's `collapsed`): the usual heading, with a caret, opens the section */
 d-article details.fold {

@@ -50,6 +50,7 @@ PAGE = """<!DOCTYPE html>
   <script src="{rel}/distill/template.v2.js"></script>
   <script src="{rel}/distill/sidenotes.js" defer></script>
   <script src="{rel}/distill/fold.js" defer></script>
+  <script src="{rel}/distill/cite.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="{home_url}">{home_label}</a></nav>

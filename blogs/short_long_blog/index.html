@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Why do short windows help at long contexts? A mechanistic perspective</title>
   <meta name="description" content="Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining.">
-  <meta name="author" content="">
+  <meta name="author" content="Jatin Prakash, Luke McDermott, Nimit Sohoni">
   <meta property="og:title" content="Why do short windows help at long contexts? A mechanistic perspective">
   <meta property="og:description" content="Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining.">
   <meta property="og:type" content="article">
@@ -16,6 +16,7 @@
   <script src="../distill/template.v2.js"></script>
   <script src="../distill/sidenotes.js" defer></script>
   <script src="../distill/fold.js" defer></script>
+  <script src="../distill/cite.js" defer></script>
 </head>
 <body>
   <nav class="site-nav"><a href="../../">Jatin Prakash</a></nav>
@@ -25,7 +26,38 @@
   "title": "Why do short windows help at long contexts? A mechanistic perspective",
   "description": "Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining.",
   "published": "November 09, 2026",
-  "authors": [],
+  "authors": [
+    {
+      "author": "Jatin Prakash",
+      "authorURL": "",
+      "affiliations": [
+        {
+          "name": "New York University",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "author": "Luke McDermott",
+      "authorURL": "",
+      "affiliations": [
+        {
+          "name": "UC San Diego",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "author": "Nimit Sohoni",
+      "authorURL": "",
+      "affiliations": [
+        {
+          "name": "Cartesia",
+          "url": ""
+        }
+      ]
+    }
+  ],
   "katex": {
     "delimiters": [
       {
@@ -67,6 +99,7 @@
         <div><a href="#conclusion">Conclusion</a></div>
         <div><a href="#limitations-and-future-work">Limitations and Future Work</a></div>
         <div><a href="#acknowledgements">Acknowledgements</a></div>
+        <div><a href="#citation">Citation</a></div>
         <div><a href="#appendix">Appendix</a></div>
         <ul>
           <li><a href="#recall-drops-on-all-candidate-heads">Recall drops on all candidate heads</a></li>
@@ -268,6 +301,18 @@ Extending this to hybrids that combine attention with linear recurrences <d-cite
 <p>In particular, there is a possibility that linear recurrent layers can be designed to <em>deliberately</em> handle <em>shorter-range</em> language modeling, encouraging full-attention NoPE layers to take up recall.</p>
 <h2 id="acknowledgements">Acknowledgements</h2>
 <p>We thank XYZ.</p>
+<h2 id="citation">Citation</h2>
+<p>Feel free to cite this blog with the following:</p>
+<div class="bibtex">
+<div class="bibtex-bar"><span class="bibtex-lang">BibTeX</span><button type="button" class="bibtex-copy">Copy</button></div>
+<pre><span class="tok-type">@misc</span><span class="tok-punct">{</span><span class="tok-key">prakash2026shortwindows</span><span class="tok-punct">,</span>
+  <span class="tok-field">title</span>  <span class="tok-punct">=</span> <span class="tok-str">{Why do short windows help at long contexts? A mechanistic perspective}</span><span class="tok-punct">,</span>
+  <span class="tok-field">author</span> <span class="tok-punct">=</span> <span class="tok-str">{Prakash, Jatin and McDermott, Luke and Sohoni, Nimit}</span><span class="tok-punct">,</span>
+  <span class="tok-field">year</span>   <span class="tok-punct">=</span> <span class="tok-num">{2026}</span><span class="tok-punct">,</span>
+  <span class="tok-field">url</span>    <span class="tok-punct">=</span> <span class="tok-str">{https://bicycleman15.github.io/blogs/short_long_blog/}</span>
+<span class="tok-punct">}</span></pre>
+</div>
+
 <details class="fold">
 <summary><h2 id="appendix">Appendix</h2></summary>
 <details class="fold">
