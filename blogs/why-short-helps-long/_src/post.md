@@ -240,9 +240,9 @@ Finally, there is a possibility that linear recurrent layers can be designed to 
 
 Concurrent and recent work points to a very similar picture of how layers specialize in hybrids. 
 
-SWAX <d-cite key="swax"></d-cite> observes that shorter sliding windows push SWA-recurrence hybrids to rely on their long-range memory rather than letting long-range layers "get lazy," and Qiao et al. <d-cite key="qiao2026rethinking"></d-cite> similarly observe "large-window laziness" where larger SWA windows delay retrieval-head formation in full-attention layers—while showing that small-window SWA with NoPE full attention improves long-context performance. 
+SWAX <d-cite key="swax"></d-cite> observes that shorter sliding windows push SWA-recurrence hybrids to rely on their long-range memory rather than letting long-range layers "get lazy," and Qiao et al. <d-cite key="qiao2026rethinking"></d-cite> similarly observe "large-window laziness" where larger SWA windows can delay recall-head formation in full-attention layers.
 
-Our results support and sharpen this picture by showing that SWA heads actively take over recall when windows are long, capping it at the window size. 
+Our results support and sharpen this picture by showing that SWA heads actively take over recall when windows are long. 
 
 Shen et al. <d-cite key="shen2026competing"></d-cite> find the analogous "competing learning" dynamic in recurrence-attention hybrids, where recurrent layers learn retrieval first and suppress full attention unless frozen early in training.
 
