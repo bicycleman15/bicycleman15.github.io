@@ -65,6 +65,27 @@
 
           <!-- Paper -->
           <!-- <strong><a target="_blank" style="color:red">(New!)</a></strong> -->
+          <tr>
+            <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
+              <div class="one">
+                <img src='images/short_helps_long.png' width="175">
+              </div>
+            </td>
+            <td style="padding:20px;width:75%;vertical-align:middle">
+                <papertitle>Why do short windows help at long contexts? A mechanistic perspective</papertitle>
+              <br>
+              <strong>Jatin Prakash</strong>,
+              <a target="_blank" style="color:black">Luke McDermott</a>,
+              <a target="_blank" style="color:black">Nimit Sohoni</a>
+              <br><em>Blog</em> 2026 <strong><a target="_blank" style="color:red">(New!)</a></strong>
+              <br>
+              <a target="_blank" href="blogs/why-short-helps-long/">Blog</a>
+              <!-- <p>
+                <strong>tldr;</strong> Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. Looking inside pretrained hybrids, we find that short windows push <i>recall heads</i> to emerge in full-attention layers, whereas longer windows let sliding-window heads take over recall—capping direct retrieval at the window size.
+              </p> -->
+            </td>
+          </tr>
+
 					<tr>
             <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
               <div class="one">
@@ -82,11 +103,9 @@
               <a target="_blank" href="https://arxiv.org/abs/2511.05313">Paper</a> /
               <a target="_blank" href="https://x.com/bicycleman15/status/1987895472409673972?s=20">Tweet</a> /
               <a target="_blank" href="https://github.com/rajesh-lab/cat-transformer">Code</a>
-              <p>
+              <!-- <p>
               <strong>tldr;</strong> We design a language modeling architecture that gives you a “knob” to control efficiency at test-time, allowing a single model to span the whole spectrum of full-to-efficient without any re-training -- trading-off quality for efficiency directly at test-time. This is unlike prior works that require training from scratch to target particular quality-efficiency trade-offs.
-              <!-- The proposed adaptive model outperforms efficient baselines across varying compute-memory budgets, all using a single model only. -->
-              <!-- Key idea is to model chunks of tokens given compressed representations of past chunks in the sequence so far. Compression results in a reduced sequence length, offering upto <b>3x</b> speedups and <b>9x</b> memory reductions. -->
-              </p>
+              </p> -->
             </td>
           </tr>
 
@@ -110,9 +129,9 @@
               <a target="_blank" href="https://arxiv.org/abs/2510.20817">Paper</a>
               <!-- <a target="_blank" href="https://x.com/bicycleman15/status/1987895472409673972?s=20">Tweet</a> / -->
               <!-- <a target="_blank" href="https://github.com/rajesh-lab/cat-transformer">Code</a> -->
-              <p>
+              <!-- <p>
                 <strong>tldr;</strong> We understand diversity collapse problem in RL, and how to principally fix it in 2 lines of code. Key idea is viewing KL-regularized RL as distribution matching to a target distribution. Our work explores how to define a <i>good</i> target for the proposal distribution (or policy in case of RL) that avoids mode collapse.
-              </p>
+              </p> -->
             </td>
           </tr>
 
@@ -133,14 +152,14 @@
               <a target="_blank" href="https://arxiv.org/abs/2510.03971">arXiv</a> /
               <a target="_blank" href="https://x.com/bicycleman15/status/1966989129444716929?s=20">Tweet 1</a> / <a target="_blank" href="https://x.com/AnirudhBuvanesh/status/1966986349124481152?s=20">Tweet 2</a> /
               <a target="_blank" href="https://github.com/rl4reasoning/rl-baselines">Code (RL reasoning baselines)</a>
-              <p>
+              <!-- <p>
                 <strong>tldr;</strong> We benchmarked recent RL algorithms on a simple star-graph task where they fail in zero reward scenarios, even those specially designed for this case.
                 Turns out, a very simple data-centric intervention of just adding easy samples of the task helps unlock RL training. Open-sourced implementations for many RL baselines (that had no official code) for the community to build upon.
-              </p>
+              </p> -->
             </td>
           </tr>
 
-          <!-- Paper -->
+          <!--
 					<tr>
             <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
               <div class="one">
@@ -171,7 +190,6 @@
             </td>
           </tr>
 
-					<!-- Paper -->
           <tr>
             <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
               <div class="one">
@@ -181,7 +199,6 @@
             <td style="padding:20px;width:75%;vertical-align:middle">
                 <papertitle>Renee: End-to-end training of extreme classification models</papertitle>
               <br>
-							<!-- Vidit Jain, Jatin Prakash, Deepak Saini, Jian Jiao, Ramachandran Ramjee, Manik Varma -->
               <a target="_blank" style="color:black">Vidit Jain</a>, 
               <strong>Jatin Prakash</strong>,
               <a target="_blank" style="color:black">Deepak Saini</a>, 
@@ -198,7 +215,6 @@
             </td>
           </tr>
 
-          <!-- Paper -->
 					<tr>
             <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
               <div class="one">
@@ -226,13 +242,9 @@
               <a target="_blank" href="https://openreview.net/pdf?id=6ARlSgun7J">Paper</a> /
               <a target="_blank" href="https://openreview.net/forum?id=6ARlSgun7J">Reviews</a> /
               <a target="_blank" href="https://github.com/anirudhb11/LEVER">Code</a>
-              <!-- <p></p>
-              <p> We show that latent space based concept detection and removal methods like Null-Space Removal (INLP) and adversarial removal, which internally uses probing classifiers,  are unreliable. They fail to remove the desired concept and, in the worst case, remove or corrupt other features or concepts from the latent space of the classifier.
-              </p> -->
             </td>
           </tr>
 
-          <!-- Paper -->
           <tr>
             <td style="padding-top:30px;padding-left:30px;width:25%;vertical-align:middle">
               <div class="one">
@@ -250,11 +262,9 @@
               <br>
               <a target="_blank" href="https://arxiv.org/abs/2203.13834">Paper</a> /
               <a target="_blank" href="https://github.com/mdca-loss/MDCA-Calibration">Code</a>
-              <!-- <p></p>
-              <p> We show that latent space based concept detection and removal methods like Null-Space Removal (INLP) and adversarial removal, which internally uses probing classifiers,  are unreliable. They fail to remove the desired concept and, in the worst case, remove or corrupt other features or concepts from the latent space of the classifier.
-              </p> -->
             </td>
           </tr>
+          -->
 
         </tbody></table>
         <footer>
