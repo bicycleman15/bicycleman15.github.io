@@ -17,7 +17,7 @@ blogs/
     post.css          styling (Roboto, wide text column, boxed TOC)   [served]
     template.v2.js    vendored Distill runtime (d-cite, d-bibliography, d-contents, ...)   [served]
     sidenotes.js      shows footnotes in the right margin on wide screens   [served]
-  short_long_blog/
+  why-short-helps-long/
     _src/post.md      <- the thing you edit   [not published]
     references.bib    BibTeX, cited with <d-cite key="...">
     figures/          images referenced from post.md
@@ -40,10 +40,10 @@ pip install pyyaml markdown
 From the repo root:
 
 ```
-python3 blogs/distill/serve.py short_long_blog
+python3 blogs/distill/serve.py why-short-helps-long
 ```
 
-Then open `http://localhost:8000/blogs/short_long_blog/`. Edit `blogs/short_long_blog/_src/post.md`
+Then open `http://localhost:8000/blogs/why-short-helps-long/`. Edit `blogs/why-short-helps-long/_src/post.md`
 (or the `.bib`, figures, or `post.css`); on save the page rebuilds and the browser tab reloads.
 Ctrl-C stops the server and leaves a clean `index.html` behind.
 
@@ -53,7 +53,7 @@ which browsers block on `file://`.
 ## Publishing
 
 ```
-python3 blogs/distill/build.py blogs/short_long_blog   # clean build (serve.py already does this on exit)
+python3 blogs/distill/build.py blogs/why-short-helps-long   # clean build (serve.py already does this on exit)
 git add blogs && git commit -m "..." && git push
 ```
 
@@ -61,7 +61,7 @@ git add blogs && git commit -m "..." && git push
 
 ```
 mkdir -p blogs/<name>/_src blogs/<name>/figures
-cp blogs/short_long_blog/_src/post.md blogs/<name>/_src/post.md   # edit front matter + body
+cp blogs/why-short-helps-long/_src/post.md blogs/<name>/_src/post.md   # edit front matter + body
 touch blogs/<name>/references.bib
 python3 blogs/distill/serve.py <name>
 ```

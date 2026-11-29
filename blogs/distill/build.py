@@ -259,7 +259,7 @@ def build(post_dir, dev=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("post_dir", help="e.g. blogs/short_long_blog")
+    ap.add_argument("post_dir", help="e.g. blogs/why-short-helps-long")
     ap.add_argument("--dev", action="store_true", help="inject auto-reload script + write .build-stamp (used by serve.py)")
     args = ap.parse_args()
     out = build(args.post_dir, dev=args.dev)

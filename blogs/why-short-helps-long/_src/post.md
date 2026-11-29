@@ -1,7 +1,7 @@
 ---
 title: Why do short windows help at long contexts? A mechanistic perspective
-description: "Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining."
-date: 2026-11-09
+description: "Counterintuitively, shorter sliding windows lead to better long-context performance in hybrids of sliding window and full attention. We try to understand this phenomenon mechanistically, by looking at where heads, responsible for a crucial long-context modeling ability (i.e. in-context recall), emerge during pretraining."
+date: 2026-11-30
 authors:
 - name: Jatin Prakash
   affiliations:
@@ -36,7 +36,7 @@ This is counterintuitive: why would short windows help in long context modeling?
 
 In this blog, we try to understand *why* from a mechanistic perspective, by looking inside what the hybrid model has learnt after pretraining.
 
-This phenomenon has been observed in prior work <d-cite key="swax"></d-cite>, but the explanation has largely been that full attention layers "get lazy" 😴 when sliding windows are long <d-cite key="swax"></d-cite>. 
+This phenomenon has been observed in prior work <d-cite key="swax"></d-cite><d-footnote>It is also a piece of community folklore often discussed on X :)</d-footnote>, but the explanation has largely been that full attention layers "get lazy" 😴 when sliding windows are long <d-cite key="swax"></d-cite>. 
 We try to pinpoint what this "laziness" could mean.
 
 Let’s unpack what’s happening.
@@ -211,7 +211,7 @@ For example, FineWeb-Edu (100B split) has only ~10% documents that are longer th
 2. **Can we somehow change this learning dynamic of SWA heads picking up recall?** One approach, explored in SWAX, is to vary the sliding window size during training. Shorter windows encourage the model to use its long-range recurrent memory for recall <d-cite key="swax"></d-cite>. 
 A similar approach could encourage full-attention heads to take up recall in SWA-Full hybrids. 
 
-    Another possibility is to design an architecture that enforces this division of roles more directly. 
+    Another possibility is to design an architecture or a training schedule (see for e.g. <d-cite key="shen2026competing"></d-cite>) that enforces this division of roles more directly.
     Whether there are other ways to steer these learning dynamics remains a question for future work.
 
 ## Conclusion
@@ -226,17 +226,31 @@ Where the model learns to perform recall during pretraining therefore matters fo
 
 ## Limitations and Future Work
 
-We work with relatively small models and data scale (~380M parameters trained on 10B tokens). 
-We'd be excited to see whether these findings hold at larger scales, at different hybrid ratios, and do the learning dynamics change when more long-context data is incorporated in the pretraining data mix.
+We work with relatively small models and data scale (~380M parameters trained on 10B tokens from FineWeb-Edu at a 4K context length).
+
+In particular, large open-weight hybrids may be less susceptible to this issue where pretraining happens directly at 8K or 16K+ context lengths on curated data mixes rich in genuinely long documents (such as long books, code repositories, and academic PDFs), leaving plenty of long-range signal beyond the sliding window for full-attention layers to pick up<d-footnote>For example, OLMo 3 pretrains at an 8K context length on a pretraining mix which includes academic PDFs and code repositories <d-cite key="olmo3"></d-cite> and similarly, MAI-Base-1 pretrains at 16K on a mix spanning books, code, and academic papers <d-cite key="mai_base1">. </d-footnote>.
+
+We'd be excited to see how these learning dynamics behave at larger scales, across different hybrid ratios, and under such long-document pretraining mixes.
 
 Our analysis also focuses on attention-only hybrids.
-Extending this to hybrids that combine attention with linear recurrences <d-cite key="mamba2,kda,gdn"></d-cite> is another direction for future work. 
 
-In particular, there is a possibility that linear recurrent layers can be designed to *deliberately* handle _shorter-range_ language modeling, encouraging full-attention NoPE layers to take up recall.
+Finally, there is a possibility that linear recurrent layers can be designed to *deliberately* handle _shorter-range_ language modeling, encouraging full-attention NoPE layers to take up recall.
+
+## Related Work
+
+Concurrent and recent work points to a very similar picture of how layers specialize in hybrids. 
+
+SWAX <d-cite key="swax"></d-cite> observes that shorter sliding windows push SWA-recurrence hybrids to rely on their long-range memory rather than letting long-range layers "get lazy," and Qiao et al. <d-cite key="qiao2026rethinking"></d-cite> similarly observe "large-window laziness" where larger SWA windows delay retrieval-head formation in full-attention layers—while showing that small-window SWA with NoPE full attention improves long-context performance. 
+
+Our results support and sharpen this picture by showing that SWA heads actively take over recall when windows are long, capping it at the window size. 
+
+Shen et al. <d-cite key="shen2026competing"></d-cite> find the analogous "competing learning" dynamic in recurrence-attention hybrids, where recurrent layers learn retrieval first and suppress full attention unless frozen early in training.
+
+Complementarily, Dawes et al. <d-cite key="zyphra"></d-cite> show that local layers write a recency bias into the residual stream that global NoPE layers read out as an implicit position signal. This signal is stronger with smaller windows, giving another orthogonal reason why short-window SWA pairs well with NoPE full attention.
 
 ## Acknowledgements
 
-We thank XYZ.
+We thank Aviv Bick, Sara Dragutinovic, Arshia Afzal, Rajesh Ranganath, Anirudh Buvanesh, Jinwoo Kim, Loïc Cabannes and Srini Iyer for super useful feedback on a draft of this blog.
 
 ## Citation
 
@@ -248,7 +262,7 @@ Feel free to cite this blog with the following:
   <span class="tok-field">title</span>  <span class="tok-punct">=</span> <span class="tok-str">{Why do short windows help at long contexts? A mechanistic perspective}</span><span class="tok-punct">,</span>
   <span class="tok-field">author</span> <span class="tok-punct">=</span> <span class="tok-str">{Prakash, Jatin and McDermott, Luke and Sohoni, Nimit}</span><span class="tok-punct">,</span>
   <span class="tok-field">year</span>   <span class="tok-punct">=</span> <span class="tok-num">{2026}</span><span class="tok-punct">,</span>
-  <span class="tok-field">url</span>    <span class="tok-punct">=</span> <span class="tok-str">{https://bicycleman15.github.io/blogs/short_long_blog/}</span>
+  <span class="tok-field">url</span>    <span class="tok-punct">=</span> <span class="tok-str">{https://bicycleman15.github.io/blogs/why-short-helps-long/}</span>
 <span class="tok-punct">}</span></pre>
 </div>
 
@@ -356,8 +370,11 @@ This provides further evidence that these heads contribute primarily to recall.
 
 We use the `L24D1024H16` configuration: 24 layers, a hidden dimension of 1024, and 16 attention heads per layer, totaling approximately 380M parameters.
 
+We use untied input and output embeddings and the Llama-2 tokenizer, which has a 32K vocabulary.
+We do not use QK-norm in attention, as it has been shown to hurt long-context performance <d-cite key="olmopool"></d-cite>.
+
 We pretrain on 10B tokens from FineWeb-Edu with a context length of 4K tokens and a batch size of 0.5M tokens. 
-We use AdamW, warming up the learning rate to a peak of `8e-4` over the first 1B tokens, then applying cosine decay to a final learning rate of `8e-5`.
+We use AdamW with $(\beta_1, \beta_2) = (0.9, 0.95)$, weight decay 0.1, gradient clipping at 1.0, and BF16 mixed precision, warming up the learning rate to a peak of `8e-4` over the first 1B tokens, then applying cosine decay to a final learning rate of `8e-5`.
 
 After pretraining, we perform a short long-context extension phase using 16K-token sequences from `pg19`. 
 We train for 100M tokens with an increased batch size of 1M tokens, corresponding to 100 steps. 

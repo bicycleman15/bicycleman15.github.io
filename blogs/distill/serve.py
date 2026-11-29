@@ -2,7 +2,7 @@
 """Live preview for a blog post: build, serve, watch, auto-reload.
 
 Usage (from the website repo root):
-    python3 blogs/distill/serve.py short_long_blog [--port 8000]
+    python3 blogs/distill/serve.py why-short-helps-long [--port 8000]
 
 - Builds blogs/<post>/index.html in dev mode (adds an auto-reload snippet).
 - Serves the repo root at http://localhost:<port>/ so URLs match GitHub Pages.
@@ -67,7 +67,7 @@ def serve(port):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("post", help="post folder name under blogs/, e.g. short_long_blog")
+    ap.add_argument("post", help="post folder name under blogs/, e.g. why-short-helps-long")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--interval", type=float, default=0.5, help="poll interval in seconds")
     args = ap.parse_args()
