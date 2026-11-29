@@ -75,10 +75,20 @@
       return (fn.shadowRoot && fn.shadowRoot.querySelector("sup")) || fn;
     }
 
+    function isHiddenInFold(el) {
+      var cur = el;
+      while (cur && cur !== article) {
+        if (cur.tagName === "DETAILS" && !cur.open) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    }
+
     function place() {
       var rect = article.getBoundingClientRect();
       var textRight = 0;
       notes.forEach(function (n) {
+        if (isHiddenInFold(n.fn)) return;
         textRight = Math.max(textRight, blockOf(n.fn).getBoundingClientRect().right);
       });
 
@@ -96,6 +106,13 @@
       var originLeft = rect.left + article.clientLeft;
       var cursor = 0;
       notes.forEach(function (n) {
+        // Footnotes inside a closed <details> stay hidden until their section is opened.
+        if (isHiddenInFold(n.fn)) {
+          n.aside.style.display = "none";
+          return;
+        }
+        n.aside.style.display = "";
+
         // Use the number Distill gave the marker, so the two always match.
         var label = n.fn.shadowRoot && n.fn.shadowRoot.querySelector("sup span");
         if (label && label.textContent) n.num.textContent = label.textContent;
@@ -124,6 +141,7 @@
     place();
     window.addEventListener("load", schedule);
     window.addEventListener("resize", schedule);
+    article.addEventListener("toggle", schedule, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     // Images, math and citations change the layout after load; re-place when they do.
     if (window.ResizeObserver) new ResizeObserver(schedule).observe(article);

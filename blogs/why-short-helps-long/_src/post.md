@@ -250,7 +250,7 @@ Complementarily, Dawes et al. <d-cite key="zyphra"></d-cite> show that local lay
 
 ## Acknowledgements
 
-We thank Aviv Bick, Sara Dragutinovic, Arshia Afzal, Rajesh Ranganath, Anirudh Buvanesh, Jinwoo Kim, Loïc Cabannes and Srini Iyer for super useful feedback on a draft of this blog.
+We thank Aviv Bick, Sara Dragutinovic, Arshia Afzal, Rajesh Ranganath, Anirudh Buvanesh, Saksham Rastogi, Jinwoo Kim, Loïc Cabannes and Srini Iyer for super useful feedback on a draft of this blog.
 
 ## Citation
 
@@ -346,20 +346,26 @@ We therefore proceed in two stages: (i) shortlist candidate heads, and then (ii)
 
 **(i) Selecting candidates.** We select candidate attention heads using two simple teacher-forced statistics:
 
-1. Needle attention: the fraction of a head’s attention, measured from the query tokens, that falls on the answer span in the context.
+1. Needle attention: the fraction of a head’s attention, measured from the positions that predict the answer tokens, that falls on the answer span in the context.
 
 2. Logit drop: the decrease in the gold-answer logit when that head alone is zeroed out.
 
 We measure these statistics on 50 S-NIAH-2 samples at context lengths 512, 1K, and 4K tokens and 50 SWDE documents. 
-A head qualifies as a candidate if its needle attention is at least 0.5 and its logit drop ranks among the top 50 of the model’s 384 heads. 
-This yields 12–16 candidates per model that "may" be recall heads.
+A head becomes a candidate if it meets either of two criteria:
+
+- (a) Its needle attention, averaged over all answer tokens, is at least 0.5 on the 512-token S-NIAH-2 setting (because RULER reserves budget for the instructions and answer, the prompt itself is ~90 tokens long and the needle sits ~40 tokens before the query on average, so it falls inside the window even for the SWA 128 model).
+- (b) Its needle attention when predicting the first answer token is at least 0.3 on any one S-NIAH-2 setting (or at least 0.1 on SWDE), and its logit drop on the same samples is positive and ranks among the top 40 of the model’s 384 heads.
+
+Note that because the 512-token setting keeps the needle within every model’s window, sliding-window heads have a fair shot at becoming candidates. 
+
+Overall, this "either or" shortlisting yields 12–16 candidates per model.
 
 **(ii) Validating candidates.** We then remove (zero out) each candidate head independently, one at a time, and measure the drop in recall performance by decoding from the model. 
 We use 50 held-out samples of each of S-NIAH-1 and S-NIAH-2 at each context length of 512, 1K, 2K, and 4K tokens, plus 50 held-out samples each of SWDE and FDA. 
-We classify a candidate as a recall head if dropping it reduces recall by more than 5 percentage points.
+We rank candidates by their average drop in recall and classify a candidate as a "recall head"<d-footnote>While it is hard to say for sure what an individual head is doing <d-cite key="jain2019attention"></d-cite>, these ablation experiments at least causally attribute the head to performing recall <d-cite key="retrieval_head,recall_gap"></d-cite>.</d-footnote> if dropping it reduces recall by more than 5 percentage points.
 
 As controls, we also independently drop randomly selected sliding-window heads and randomly selected full-attention NoPE heads. 
-Each changes recall by at most 1 percentage point. 
+Each changes recall minimally. 
 These small effects provide supporting evidence that the identified recall heads are particularly important for recall.
 
 For each head that we dropped, we also measure language-modeling perplexity and HellaSwag accuracy. 
